@@ -1,7 +1,7 @@
 import './GapAnalysis.scss';
 
 import axios from 'axios';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, Dropdown, DropdownItemProps, Icon, Popup, Table } from 'semantic-ui-react';
 
@@ -122,13 +122,12 @@ export const GapAnalysis = () => {
   const [CompareStandard, setCompareStandard] = useState<string | undefined>(
     searchParams.get('compare') ?? ''
   );
-  const [gaJob, setgaJob] = useState<string>('');
   const [gapAnalysis, setGapAnalysis] = useState<Record<string, GapAnalysisPathStart>>();
   const [loadingStandards, setLoadingStandards] = useState<boolean>(false);
   const [loadingGA, setLoadingGA] = useState<boolean>(false);
-  const [error, setError] = useState<string | null | object>(null);
+  const [standardsError, setStandardsError] = useState<string | null | object>(null);
+  const [analysisError, setAnalysisError] = useState<string | null | object>(null);
   const { apiUrl } = useEnvironment();
-  const timerIdRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -142,77 +141,81 @@ export const GapAnalysis = () => {
     setLoadingStandards(true);
     fetchData().catch((e) => {
       setLoadingStandards(false);
-      setError(e.response.data.message ?? e.message);
+      setStandardsError(e.response?.data?.message ?? e.message);
     });
-  }, [setStandardOptions, setLoadingStandards, setError]);
+  }, [setStandardOptions, setLoadingStandards, setStandardsError]);
 
   useEffect(() => {
-    const pollingCallback = () => {
-      const fetchData = async () => {
-        const result = await axios.get(`${apiUrl}/ma_job_results?id=` + gaJob, {
+    let isActive = true;
+    let pollInFlight = false;
+    let timerId: ReturnType<typeof setInterval> | undefined;
+
+    const showResult = (result: Record<string, GapAnalysisPathStart>) => {
+      setLoadingGA(false);
+      setAnalysisError(null);
+      setGapAnalysis(result);
+    };
+
+    const pollJob = async (jobId: string) => {
+      if (!isActive || pollInFlight) return;
+      pollInFlight = true;
+      try {
+        const { data } = await axios.get(`${apiUrl}/ma_job_results?id=` + jobId, {
           headers: {
             'Cache-Control': 'no-cache',
             Pragma: 'no-cache',
             Expires: '0',
           },
         });
-        if (result.data.result) {
-          setLoadingGA(false);
-          setGapAnalysis(result.data.result);
-          setgaJob('');
+        if (!isActive) return;
+        if (data.result) {
+          clearInterval(timerId);
+          showResult(data.result);
         }
-      };
-      if (!gaJob) return;
-      fetchData().catch((e) => {
-        setLoadingGA(false);
-        setError(e.response.data.message ?? e.message);
-      });
-    };
-
-    const startPolling = () => {
-      // Polling every 10 seconds
-      timerIdRef.current = setInterval(pollingCallback, 10000);
-    };
-    const stopPolling = () => {
-      if (timerIdRef.current !== undefined) {
-        clearInterval(timerIdRef.current);
+      } catch (e) {
+        if (!isActive) return;
+        const status = e.response?.status;
+        setAnalysisError(e.response?.data?.message ?? e.message);
+        if (status === 500 || status === 404) {
+          clearInterval(timerId);
+          setLoadingGA(false);
+        }
+      } finally {
+        pollInFlight = false;
       }
     };
 
-    if (gaJob) {
-      console.log('started polling');
-      startPolling();
-    } else {
-      console.log('stoped polling');
-      stopPolling();
-    }
-
-    return () => {
-      stopPolling();
-    };
-  }, [gaJob]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const result = await axios.get(
+    const fetchAnalysis = async () => {
+      const { data } = await axios.get(
         `${apiUrl}/map_analysis?standard=${BaseStandard}&standard=${CompareStandard}`
       );
-      if (result.data.result) {
-        setLoadingGA(false);
-        setGapAnalysis(result.data.result);
-      } else if (result.data.job_id) {
-        setgaJob(result.data.job_id);
+      if (!isActive) return;
+      if (data.result) {
+        showResult(data.result);
+      } else if (data.job_id) {
+        timerId = setInterval(() => pollJob(data.job_id), 10000);
       }
     };
 
-    if (!BaseStandard || !CompareStandard || BaseStandard === CompareStandard) return;
+    setAnalysisError(null);
     setGapAnalysis(undefined);
-    setLoadingGA(true);
-    fetchData().catch((e) => {
+    if (!BaseStandard || !CompareStandard || BaseStandard === CompareStandard) {
       setLoadingGA(false);
-      setError(e.response.data.message ?? e.message);
+      return;
+    }
+
+    setLoadingGA(true);
+    fetchAnalysis().catch((e) => {
+      if (!isActive) return;
+      setLoadingGA(false);
+      setAnalysisError(e.response?.data?.message ?? e.message);
     });
-  }, [BaseStandard, CompareStandard, setGapAnalysis, setLoadingGA, setError]);
+
+    return () => {
+      isActive = false;
+      clearInterval(timerId);
+    };
+  }, [apiUrl, BaseStandard, CompareStandard]);
 
   const getWeakLinks = useCallback(
     async (key) => {
@@ -239,7 +242,9 @@ export const GapAnalysis = () => {
   return (
     <main id="gap-analysis">
       <h1 className="standard-page__heading">Map Analysis</h1>
-      <LoadingAndErrorIndicator loading={loadingGA || loadingStandards} error={error} />
+      <LoadingAndErrorIndicator loading={loadingGA || loadingStandards} error={null} />
+      <LoadingAndErrorIndicator loading={false} error={standardsError} />
+      <LoadingAndErrorIndicator loading={false} error={analysisError} />
 
       <Table celled padded compact>
         <Table.Header>
