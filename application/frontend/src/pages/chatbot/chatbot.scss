@@ -177,6 +177,17 @@ h1.ui.header.chatbot-title {
   opacity: 0.7;
 }
 
+.message-delivery-error {
+  border-top: 1px solid rgba(34, 36, 38, 0.15);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+
+  p {
+    color: #9f3a38;
+    overflow-wrap: anywhere;
+  }
+}
+
 .message-body {
   font-size: 0.95rem;
   text-align: left;
