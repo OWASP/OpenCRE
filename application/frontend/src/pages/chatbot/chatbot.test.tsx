@@ -35,12 +35,17 @@ test('retries a failed question in place and keeps Retry available after a secon
     expect(within(card).getByText(prompt)).toBeTruthy();
     expect(card?.contains(retry)).toBe(true);
 
+    const banner = container.querySelector('.ui.negative.message');
+    expect(banner?.textContent).toBe('ErrorOffline');
+    expect(card.contains(banner)).toBe(false);
     fireEvent.click(retry);
-    await screen.findByText('Still offline');
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    const retryAgain = await screen.findByRole('button', { name: 'Retry' });
+    expect(container.querySelector('.ui.negative.message')?.textContent).toBe('ErrorStill offline');
+    fireEvent.click(retryAgain);
 
     await screen.findByText('Use a single-use token.');
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull());
+    expect(container.querySelector('.ui.negative.message')).toBeNull();
     expect(screen.getAllByText(prompt)).toHaveLength(1);
     expect(fetchMock.mock.calls.slice(1).map(([, options]) => JSON.parse(options.body))).toEqual([
       { prompt },

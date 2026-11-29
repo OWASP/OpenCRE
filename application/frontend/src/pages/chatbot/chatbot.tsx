@@ -18,29 +18,30 @@ export function renderChatMarkdown(markdown: string): string {
 }
 
 export const Chatbot = () => {
-  type ChatAnswer = {
+  type chatMessage = {
+    questionId: number;
+    failed?: boolean;
     timestamp: string;
+    role: string;
     message: string;
     data: Document[] | null;
     accurate: boolean;
   };
 
-  type ChatTurn = {
-    id: number;
-    timestamp: string;
-    prompt: string;
-    result:
-      | { kind: 'pending' }
-      | { kind: 'failed'; error: string }
-      | { kind: 'answered'; answer: ChatAnswer };
-  };
+  interface ChatState {
+    term: string;
+    error: string;
+  }
+
+  const DEFAULT_CHAT_STATE: ChatState = { term: '', error: '' };
 
   const { apiUrl } = useEnvironment();
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [error, setError] = useState('');
-  const [term, setTerm] = useState('');
-  const nextTurnId = useRef(0);
+  const nextQuestionId = useRef(0);
   const requestInFlight = useRef(false);
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [chatMessages, setChatMessages] = useState<chatMessage[]>([]);
+  const [error, setError] = useState<string>('');
+  const [chat, setChat] = useState<ChatState>(DEFAULT_CHAT_STATE);
   const [user, setUser] = useState('');
   const [modelName, setModelName] = useState<string>('');
 
@@ -57,8 +58,7 @@ export const Chatbot = () => {
     return modelName;
   }
 
-  const hasMessages = turns.length > 0;
-  const loading = turns.some((turn) => turn.result.kind === 'pending');
+  const hasMessages = chatMessages.length > 0;
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
@@ -89,7 +89,7 @@ export const Chatbot = () => {
       container.scrollTop = container.scrollHeight;
       shouldForceScrollRef.current = false; // reset after use
     }
-  }, [turns]);
+  }, [chatMessages]);
 
   function login() {
     fetch(`${apiUrl}/auth/user`, { method: 'GET', headers: { Accept: 'application/json' } })
@@ -139,34 +139,30 @@ export const Chatbot = () => {
   }
 
   function onSubmit() {
-    if (!term.trim() || requestInFlight.current) return;
-    shouldForceScrollRef.current = true;
-
-    const turn: ChatTurn = {
-      id: nextTurnId.current++,
+    if (!chat.term.trim() || requestInFlight.current) return;
+    const question: chatMessage = {
+      questionId: nextQuestionId.current++,
       timestamp: new Date().toLocaleTimeString(),
-      prompt: term,
-      result: { kind: 'pending' },
+      role: 'user',
+      message: chat.term,
+      data: [],
+      accurate: true,
     };
-    setTerm('');
-    setTurns((previous) => [...previous, turn]);
-    void requestAnswer(turn);
+    shouldForceScrollRef.current = true;
+    setChat({ ...chat, term: '' });
+    setChatMessages((previous) => [...previous, question]);
+    void requestAnswer(question);
   }
 
-  async function requestAnswer(turn: ChatTurn) {
+  async function requestAnswer(question: chatMessage) {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
-
-    const updateResult = (result: ChatTurn['result']) => {
-      setTurns((previous) => previous.map((item) => (item.id === turn.id ? { ...item, result } : item)));
-    };
-
-    if (turn.result.kind === 'failed') updateResult({ kind: 'pending' });
+    setPendingId(question.questionId);
     try {
       const response = await fetch(`${apiUrl}/completion`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ prompt: turn.prompt }),
+        body: JSON.stringify({ prompt: question.message }),
       });
       if (!response.ok) {
         const text = await response.text();
@@ -175,31 +171,35 @@ export const Chatbot = () => {
           const json = JSON.parse(text);
           if (json.error) errorMessage = json.error;
           else if (json.message) errorMessage = json.message;
-        } catch {
+        } catch (e) {
+          // not json, use text if available
           if (text) errorMessage = text;
         }
         throw new Error(errorMessage || `Error ${response.status}`);
       }
-
       const data = await response.json();
       setError('');
       if (data.model_name) setModelName(data.model_name);
-      updateResult({
-        kind: 'answered',
-        answer: {
-          timestamp: new Date().toLocaleTimeString(),
-          message: data.response,
-          data: data.table,
-          accurate: data.accurate,
-        },
-      });
+      const answer: chatMessage = {
+        questionId: question.questionId,
+        timestamp: new Date().toLocaleTimeString(),
+        role: 'assistant',
+        message: data.response,
+        data: data.table,
+        accurate: data.accurate,
+      };
+      setChatMessages((previous) =>
+        previous.flatMap((item) => (item === question ? [{ ...item, failed: false }, answer] : [item]))
+      );
     } catch (error) {
-      updateResult({
-        kind: 'failed',
-        error: error instanceof Error ? error.message : 'An unexpected network error occurred',
-      });
+      console.error('Error fetching answer:', error);
+      setError(error instanceof Error ? error.message : 'An unexpected network error occurred');
+      setChatMessages((previous) =>
+        previous.map((item) => (item === question ? { ...item, failed: true } : item))
+      );
     } finally {
       requestInFlight.current = false;
+      setPendingId(null);
     }
   }
 
@@ -249,77 +249,60 @@ export const Chatbot = () => {
                   </div>
                 )}
                 <div className="chat-messages" ref={messagesContainerRef}>
-                  {turns.map((turn) => {
-                    const answer = turn.result.kind === 'answered' ? turn.result.answer : null;
-                    return (
-                      <React.Fragment key={turn.id}>
-                        <div className="chat-message user">
-                          <div className="message-card">
-                            <div className="message-header">
-                              <span className="message-role">user</span>
-                              <span className="message-timestamp">{turn.timestamp}</span>
+                  {chatMessages.map((m) => (
+                    <React.Fragment key={`${m.questionId}-${m.role}`}>
+                      <div className={`chat-message ${m.role}`}>
+                        <div className="message-card">
+                          <div className="message-header">
+                            <span className="message-role">{m.role}</span>
+                            <span className="message-timestamp">{m.timestamp}</span>
+                          </div>
+
+                          <div className="message-body">{processResponse(m.message)}</div>
+
+                          {m.failed && pendingId !== m.questionId && (
+                            <button
+                              type="button"
+                              className="message-retry"
+                              disabled={pendingId !== null}
+                              onClick={() => void requestAnswer(m)}
+                            >
+                              Retry
+                            </button>
+                          )}
+
+                          {m.data && m.data.length > 0 && (
+                            <div className="references">
+                              <div className="references-title">References</div>
+                              {m.data.map((d, i) => (
+                                <React.Fragment key={i}>{displayDocument(d)}</React.Fragment>
+                              ))}
                             </div>
-                            <div className="message-body">{processResponse(turn.prompt)}</div>
-                            {turn.result.kind === 'failed' && (
-                              <div className="message-delivery-error">
-                                <p role="alert">{turn.result.error}</p>
-                                <Button
-                                  type="button"
-                                  basic
-                                  color="blue"
-                                  size="small"
-                                  disabled={loading}
-                                  onClick={() => void requestAnswer(turn)}
-                                >
-                                  Retry
-                                </Button>
-                              </div>
-                            )}
+                          )}
+
+                          {!m.accurate && (
+                            <div className="accuracy-warning">
+                              This answer could not be fully verified against OpenCRE sources. Please validate
+                              independently.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      {pendingId === m.questionId && m.role === 'user' && (
+                        <div className="chat-message assistant">
+                          <div
+                            className="message-card typing-indicator"
+                            role="status"
+                            aria-label="Waiting for an answer"
+                          >
+                            <span className="dot" />
+                            <span className="dot" />
+                            <span className="dot" />
                           </div>
                         </div>
-                        {answer && (
-                          <div className="chat-message assistant">
-                            <div className="message-card">
-                              <div className="message-header">
-                                <span className="message-role">assistant</span>
-                                <span className="message-timestamp">{answer.timestamp}</span>
-                              </div>
-                              <div className="message-body">{processResponse(answer.message)}</div>
-
-                              {answer.data && answer.data.length > 0 && (
-                                <div className="references">
-                                  <div className="references-title">References</div>
-                                  {answer.data.map((d, i) => (
-                                    <React.Fragment key={i}>{displayDocument(d)}</React.Fragment>
-                                  ))}
-                                </div>
-                              )}
-
-                              {!answer.accurate && (
-                                <div className="accuracy-warning">
-                                  This answer could not be fully verified against OpenCRE sources. Please
-                                  validate independently.
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                        {turn.result.kind === 'pending' && (
-                          <div className="chat-message assistant">
-                            <div
-                              className="message-card typing-indicator"
-                              role="status"
-                              aria-label="Waiting for an answer"
-                            >
-                              <span className="dot" />
-                              <span className="dot" />
-                              <span className="dot" />
-                            </div>
-                          </div>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
+                      )}
+                    </React.Fragment>
+                  ))}
                   <div ref={messagesEndRef} />
                 </div>
                 {showScrollToBottom && (
@@ -341,11 +324,11 @@ export const Chatbot = () => {
                 <Form className="chat-input" size="large" onSubmit={onSubmit}>
                   <Form.Input
                     fluid
-                    value={term}
-                    onChange={(e) => setTerm(e.target.value)}
+                    value={chat.term}
+                    onChange={(e) => setChat({ ...chat, term: e.target.value })}
                     placeholder="Type your infosec question here…"
                   />
-                  <Button type="submit" primary fluid size="small" disabled={loading || !term.trim()}>
+                  <Button primary fluid size="small">
                     <Icon name="send" /> Ask
                   </Button>
                 </Form>

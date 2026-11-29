@@ -177,15 +177,29 @@ h1.ui.header.chatbot-title {
   opacity: 0.7;
 }
 
-.message-delivery-error {
-  border-top: 1px solid rgba(34, 36, 38, 0.15);
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+.message-retry {
+  display: block;
+  min-height: 24px;
+  padding: 0 4px;
+  margin-left: -4px;
+  background: transparent;
+  border: 0;
+  color: #38536a;
+  font: inherit;
+  font-size: 0.8rem;
+  opacity: 0.78;
+  cursor: pointer;
+}
 
-  p {
-    color: #9f3a38;
-    overflow-wrap: anywhere;
-  }
+.message-card:hover .message-retry,
+.message-retry:focus-visible {
+  opacity: 0.95;
+  text-decoration: underline;
+}
+
+.message-card .message-retry:active {
+  opacity: 1;
+  color: #152e43;
 }
 
 .message-body {
