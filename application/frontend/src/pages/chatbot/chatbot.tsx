@@ -5,7 +5,7 @@ import { marked } from 'marked';
 import React, { useEffect, useRef, useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { Button, Container, Form, GridRow, Header, Icon } from 'semantic-ui-react';
+import { Button, Container, Form, Header, Icon } from 'semantic-ui-react';
 import { Grid } from 'semantic-ui-react';
 
 import { useEnvironment } from '../../hooks';
@@ -19,6 +19,8 @@ export function renderChatMarkdown(markdown: string): string {
 
 export const Chatbot = () => {
   type chatMessage = {
+    questionId: number;
+    failed?: boolean;
     timestamp: string;
     role: string;
     message: string;
@@ -34,7 +36,9 @@ export const Chatbot = () => {
   const DEFAULT_CHAT_STATE: ChatState = { term: '', error: '' };
 
   const { apiUrl } = useEnvironment();
-  const [loading, setLoading] = useState<boolean>(false);
+  const nextQuestionId = useRef(0);
+  const requestInFlight = useRef(false);
+  const [pendingId, setPendingId] = useState<number | null>(null);
   const [chatMessages, setChatMessages] = useState<chatMessage[]>([]);
   const [error, setError] = useState<string>('');
   const [chat, setChat] = useState<ChatState>(DEFAULT_CHAT_STATE);
@@ -99,7 +103,6 @@ export const Chatbot = () => {
       .catch((error) => {
         console.error('Error checking if user is logged in:', error);
         setError(error instanceof Error ? error.message : 'Network error checking login status');
-        setLoading(false);
       });
   }
 
@@ -135,68 +138,69 @@ export const Chatbot = () => {
     return res;
   }
 
-  async function onSubmit() {
-    if (!chat.term.trim()) return;
+  function onSubmit() {
+    if (!chat.term.trim() || requestInFlight.current) return;
+    const question: chatMessage = {
+      questionId: nextQuestionId.current++,
+      timestamp: new Date().toLocaleTimeString(),
+      role: 'user',
+      message: chat.term,
+      data: [],
+      accurate: true,
+    };
     shouldForceScrollRef.current = true;
-
-    const currentTerm = chat.term;
     setChat({ ...chat, term: '' });
-    setLoading(true);
+    setChatMessages((previous) => [...previous, question]);
+    void requestAnswer(question);
+  }
 
-    setChatMessages((prev) => [
-      ...prev,
-      {
-        timestamp: new Date().toLocaleTimeString(),
-        role: 'user',
-        message: currentTerm,
-        data: [],
-        accurate: true,
-      },
-    ]);
-
-    fetch(`${apiUrl}/completion`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ prompt: currentTerm }),
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          const text = await response.text();
-          let errorMessage = response.statusText;
-          try {
-            const json = JSON.parse(text);
-            if (json.error) errorMessage = json.error;
-            else if (json.message) errorMessage = json.message;
-          } catch (e) {
-            // not json, use text if available
-            if (text) errorMessage = text;
-          }
-          throw new Error(errorMessage || `Error ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setLoading(false);
-        setError('');
-        if (data.model_name) {
-          setModelName(data.model_name);
-        }
-        setChatMessages((prev) => [
-          ...prev,
-          {
-            timestamp: new Date().toLocaleTimeString(),
-            role: 'assistant',
-            message: data.response,
-            data: data.table,
-            accurate: data.accurate,
-          },
-        ]);
-      })
-      .catch((error) => {
-        console.error('Error fetching answer:', error);
-        setError(error instanceof Error ? error.message : 'An unexpected network error occurred');
-        setLoading(false);
+  async function requestAnswer(question: chatMessage) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    setError('');
+    setPendingId(question.questionId);
+    try {
+      const response = await fetch(`${apiUrl}/completion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ prompt: question.message }),
       });
+      if (!response.ok) {
+        const text = await response.text();
+        let errorMessage = response.statusText;
+        try {
+          const json = JSON.parse(text);
+          if (json.error) errorMessage = json.error;
+          else if (json.message) errorMessage = json.message;
+        } catch (e) {
+          // not json, use text if available
+          if (text) errorMessage = text;
+        }
+        throw new Error(errorMessage || `Error ${response.status}`);
+      }
+      const data = await response.json();
+      if (data.model_name) setModelName(data.model_name);
+      const answer: chatMessage = {
+        questionId: question.questionId,
+        timestamp: new Date().toLocaleTimeString(),
+        role: 'assistant',
+        message: data.response,
+        data: data.table,
+        accurate: data.accurate,
+      };
+      setChatMessages((previous) =>
+        previous.flatMap((item) => (item === question ? [{ ...item, failed: false }, answer] : [item]))
+      );
+    } catch (error) {
+      console.error('Error fetching answer:', error);
+      setError(error instanceof Error ? error.message : 'An unexpected network error occurred');
+      setChatMessages((previous) =>
+        previous.map((item) => (item === question ? { ...item, failed: true } : item))
+      );
+    } finally {
+      requestInFlight.current = false;
+      setPendingId(null);
+    }
   }
 
   function displayDocument(d: Document) {
@@ -245,43 +249,60 @@ export const Chatbot = () => {
                   </div>
                 )}
                 <div className="chat-messages" ref={messagesContainerRef}>
-                  {chatMessages.map((m, idx) => (
-                    <div key={idx} className={`chat-message ${m.role}`}>
-                      <div className="message-card">
-                        <div className="message-header">
-                          <span className="message-role">{m.role}</span>
-                          <span className="message-timestamp">{m.timestamp}</span>
+                  {chatMessages.map((m) => (
+                    <React.Fragment key={`${m.questionId}-${m.role}`}>
+                      <div className={`chat-message ${m.role}`}>
+                        <div className="message-card">
+                          <div className="message-header">
+                            <span className="message-role">{m.role}</span>
+                            <span className="message-timestamp">{m.timestamp}</span>
+                          </div>
+
+                          <div className="message-body">{processResponse(m.message)}</div>
+
+                          {m.failed && pendingId !== m.questionId && (
+                            <button
+                              type="button"
+                              className="message-retry"
+                              disabled={pendingId !== null}
+                              onClick={() => void requestAnswer(m)}
+                            >
+                              Retry
+                            </button>
+                          )}
+
+                          {m.data && m.data.length > 0 && (
+                            <div className="references">
+                              <div className="references-title">References</div>
+                              {m.data.map((d, i) => (
+                                <React.Fragment key={i}>{displayDocument(d)}</React.Fragment>
+                              ))}
+                            </div>
+                          )}
+
+                          {!m.accurate && (
+                            <div className="accuracy-warning">
+                              This answer could not be fully verified against OpenCRE sources. Please validate
+                              independently.
+                            </div>
+                          )}
                         </div>
-
-                        <div className="message-body">{processResponse(m.message)}</div>
-
-                        {m.data && m.data.length > 0 && (
-                          <div className="references">
-                            <div className="references-title">References</div>
-                            {m.data.map((d, i) => (
-                              <React.Fragment key={i}>{displayDocument(d)}</React.Fragment>
-                            ))}
-                          </div>
-                        )}
-
-                        {!m.accurate && (
-                          <div className="accuracy-warning">
-                            This answer could not be fully verified against OpenCRE sources. Please validate
-                            independently.
-                          </div>
-                        )}
                       </div>
-                    </div>
+                      {pendingId === m.questionId && m.role === 'user' && (
+                        <div className="chat-message assistant">
+                          <div
+                            className="message-card typing-indicator"
+                            role="status"
+                            aria-label="Waiting for an answer"
+                          >
+                            <span className="dot" />
+                            <span className="dot" />
+                            <span className="dot" />
+                          </div>
+                        </div>
+                      )}
+                    </React.Fragment>
                   ))}
-                  {loading && (
-                    <div className="chat-message assistant">
-                      <div className="message-card typing-indicator">
-                        <span className="dot" />
-                        <span className="dot" />
-                        <span className="dot" />
-                      </div>
-                    </div>
-                  )}
                   <div ref={messagesEndRef} />
                 </div>
                 {showScrollToBottom && (

@@ -101,3 +101,4 @@ project management scripts/
 ### Local MCP client config (machine-specific paths)
 .mcp.json
 
+/import_telemetry.json
