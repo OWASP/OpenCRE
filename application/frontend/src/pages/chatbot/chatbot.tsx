@@ -157,6 +157,7 @@ export const Chatbot = () => {
   async function requestAnswer(question: chatMessage) {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
+    setError('');
     setPendingId(question.questionId);
     try {
       const response = await fetch(`${apiUrl}/completion`, {
@@ -178,7 +179,6 @@ export const Chatbot = () => {
         throw new Error(errorMessage || `Error ${response.status}`);
       }
       const data = await response.json();
-      setError('');
       if (data.model_name) setModelName(data.model_name);
       const answer: chatMessage = {
         questionId: question.questionId,
