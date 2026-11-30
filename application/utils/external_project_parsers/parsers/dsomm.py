@@ -83,7 +83,7 @@ class DSOMM(ParserInterface):
                 logger.error(
                     f"could not find iso with sectionID '{sectionID}' in the db"
                 )
-                return standard
+                continue
             for iso in isos:
                 for c_link in iso.links:
                     standard = self._link(standard, c_link.document)

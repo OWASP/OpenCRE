@@ -197,6 +197,28 @@ class TestDSOMM(unittest.TestCase):
         # its ISO reference is not in the database: kept, without links
         self.assertEqual(entries["Act two"].links, [])
 
+    @patch.object(requests, "get")
+    def test_parse_skips_only_the_missing_iso_reference(self, mock_requests) -> None:
+        class fakeRequest:
+            status_code = 200
+            # first reference is unknown, the second one is in the database
+            text = small_model.replace("- 9.9", "- 9.9\n        - 5.37")
+
+        mock_requests.return_value = fakeRequest()
+        cre = self.collection.add_cre(defs.CRE(id="222-222", name="iso"))
+        dbnode = self.collection.add_node(
+            defs.Standard(name="ISO 27001", sectionID="5.37")
+        )
+        self.collection.add_link(cre=cre, node=dbnode, ltype=defs.LinkTypes.LinkedTo)
+
+        result = dsomm.DSOMM().parse(
+            cache=self.collection,
+            ph=prompt_client.PromptHandler(database=self.collection),
+        )
+
+        entries = {e.subsection: e for e in result.results[dsomm.DSOMM().name]}
+        self.assertEqual([l.document.id for l in entries["Act two"].links], ["222-222"])
+
 
 gen_yaml = """
 ---
