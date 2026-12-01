@@ -2800,59 +2800,81 @@ class Node_collection:
                     results.extend(nodes)
             if results:
                 return list(set(results))
-        # fuzzy matches second
-        fuzzy_results: Dict[str, cre_defs.Document] = {}
+        # fuzzy matches second (per-type bounded, CREs first, deterministic order)
+        cre_results: Dict[str, cre_defs.Document] = {}
+        node_results: Dict[str, cre_defs.Document] = {}
         for search_term in search_terms:
             normalized_term = search_term.strip()
             if len(normalized_term) < MIN_FUZZY_SEARCH_LENGTH:
                 continue
-            remaining = MAX_FUZZY_SEARCH_RESULTS - len(fuzzy_results)
-            if remaining <= 0:
-                break
             escaped = _escape_like_term(normalized_term)
             lowered_pattern = f"%{escaped.lower()}%"
 
-            dbnodes = (
-                self.session.query(Node)
-                .filter(
-                    or_(
-                        func.lower(Node.name).like(lowered_pattern, escape="\\"),
-                        func.lower(Node.section).like(lowered_pattern, escape="\\"),
-                        func.lower(Node.subsection).like(lowered_pattern, escape="\\"),
-                        func.lower(Node.link).like(lowered_pattern, escape="\\"),
-                        func.lower(Node.description).like(lowered_pattern, escape="\\"),
-                        func.lower(Node.section_id).like(lowered_pattern, escape="\\"),
+            remaining_cres = MAX_FUZZY_SEARCH_RESULTS - len(cre_results)
+            if remaining_cres > 0:
+                dbcres = (
+                    self.session.query(CRE)
+                    .filter(
+                        or_(
+                            func.lower(CRE.name).like(lowered_pattern, escape="\\"),
+                            func.lower(CRE.external_id).like(
+                                lowered_pattern, escape="\\"
+                            ),
+                            func.lower(CRE.description).like(
+                                lowered_pattern, escape="\\"
+                            ),
+                        )
                     )
+                    .order_by(CRE.external_id, CRE.name, CRE.id)
+                    .limit(remaining_cres)
+                    .all()
                 )
-                .limit(remaining)
-                .all()
-            )
-            for node in self._hydrate_nodes_batch(dbnodes):
-                node_key = (
-                    f"{node.name}:{node.version}:{node.section}:"
-                    f"{node.sectionID}:{node.subsection}:"
-                )
-                fuzzy_results[node_key] = node
+                for cre in self._hydrate_cres_batch(dbcres):
+                    cre_results[cre.id] = cre
 
-            remaining = MAX_FUZZY_SEARCH_RESULTS - len(fuzzy_results)
-            if remaining <= 0:
+            remaining_nodes = MAX_FUZZY_SEARCH_RESULTS - len(node_results)
+            if remaining_nodes > 0:
+                dbnodes = (
+                    self.session.query(Node)
+                    .filter(
+                        or_(
+                            func.lower(Node.name).like(lowered_pattern, escape="\\"),
+                            func.lower(Node.section).like(lowered_pattern, escape="\\"),
+                            func.lower(Node.subsection).like(
+                                lowered_pattern, escape="\\"
+                            ),
+                            func.lower(Node.link).like(lowered_pattern, escape="\\"),
+                            func.lower(Node.description).like(
+                                lowered_pattern, escape="\\"
+                            ),
+                            func.lower(Node.section_id).like(
+                                lowered_pattern, escape="\\"
+                            ),
+                        )
+                    )
+                    .order_by(
+                        Node.name,
+                        Node.section,
+                        Node.section_id,
+                        Node.subsection,
+                        Node.id,
+                    )
+                    .limit(remaining_nodes)
+                    .all()
+                )
+                for node in self._hydrate_nodes_batch(dbnodes):
+                    node_key = (
+                        f"{node.name}:{node.version}:{node.section}:"
+                        f"{node.sectionID}:{node.subsection}:"
+                    )
+                    node_results[node_key] = node
+
+            if (
+                len(cre_results) >= MAX_FUZZY_SEARCH_RESULTS
+                and len(node_results) >= MAX_FUZZY_SEARCH_RESULTS
+            ):
                 break
-
-            dbcres = (
-                self.session.query(CRE)
-                .filter(
-                    or_(
-                        func.lower(CRE.name).like(lowered_pattern, escape="\\"),
-                        func.lower(CRE.external_id).like(lowered_pattern, escape="\\"),
-                        func.lower(CRE.description).like(lowered_pattern, escape="\\"),
-                    )
-                )
-                .limit(remaining)
-                .all()
-            )
-            for cre in self._hydrate_cres_batch(dbcres):
-                fuzzy_results[cre.id] = cre
-        return list(fuzzy_results.values())
+        return list(cre_results.values()) + list(node_results.values())
 
     def _expand_text_search_aliases(self, text: str) -> List[str]:
         normalized = text.strip()

@@ -1241,7 +1241,7 @@ class TestDB(unittest.TestCase):
         self.assertEqual(1, len(underscore_results))
         self.assertEqual("100% pass_rate check", underscore_results[0].section)
 
-        # Fuzzy results are capped at MAX_FUZZY_SEARCH_RESULTS
+        # Fuzzy results are capped per type (CREs and nodes) and ordered deterministically
         for idx in range(db.MAX_FUZZY_SEARCH_RESULTS + 15):
             self.collection.add_cre(
                 defs.CRE(id=f"910-{idx:03d}", name=f"bulktarget item {idx}")
@@ -1250,6 +1250,28 @@ class TestDB(unittest.TestCase):
 
         capped = self.collection.text_search("bulktarget")
         self.assertEqual(db.MAX_FUZZY_SEARCH_RESULTS, len(capped))
+        self.assertEqual("910-000", capped[0].id)
+
+        # Matching nodes filling the node cap must not hide matching CREs
+        auth_cre = defs.CRE(id="920-001", name="Authentication controls")
+        self.collection.add_cre(auth_cre)
+        for idx in range(db.MAX_FUZZY_SEARCH_RESULTS + 20):
+            self.collection.add_node(
+                defs.Standard(
+                    name="AuthStd",
+                    section=f"Authentication requirement {idx:03d}",
+                    sectionID=f"A-{idx:03d}",
+                    hyperlink=f"https://example.com/auth/{idx}",
+                )
+            )
+        self.collection.session.commit()
+
+        mixed = self.collection.text_search("authentic")
+        mixed_cres = [doc for doc in mixed if isinstance(doc, defs.CRE)]
+        mixed_nodes = [doc for doc in mixed if not isinstance(doc, defs.CRE)]
+        self.assertEqual(["920-001"], [cre.id for cre in mixed_cres])
+        self.assertEqual(db.MAX_FUZZY_SEARCH_RESULTS, len(mixed_nodes))
+        self.assertEqual("Authentication controls", mixed[0].name)
 
     def test_dbNodeFromNode(self) -> None:
         data = {
