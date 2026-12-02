@@ -2829,8 +2829,8 @@ class Node_collection:
                     .all()
                 )
                 seen_cre_ids.update(dbcre.id for dbcre in dbcres)
-                for cre in self._hydrate_cres_batch(dbcres):
-                    cre_results[cre.id] = cre
+                for dbcre, cre in zip(dbcres, self._hydrate_cres_batch(dbcres)):
+                    cre_results[dbcre.id] = cre
 
             remaining_nodes = MAX_FUZZY_SEARCH_RESULTS - len(node_results)
             if remaining_nodes > 0:

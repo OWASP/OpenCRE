@@ -1,5 +1,5 @@
 import axios from 'axios';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 
 import { LoadingAndErrorIndicator } from '../../components/LoadingAndErrorIndicator';
@@ -14,30 +14,46 @@ const CRE = 'CRE';
 const NODES = ['Standard', 'Tool', 'Code'];
 
 export const SearchName = () => {
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   const { searchTerm: routeSearchTerm } = useParams<{ searchTerm?: string }>();
-  const searchTerm = useMemo(() => parseSearchTerm(search, routeSearchTerm), [search, routeSearchTerm]);
+  const searchTerm = useMemo(
+    () => parseSearchTerm(search, routeSearchTerm, pathname),
+    [pathname, search, routeSearchTerm]
+  );
   const { apiUrl } = useEnvironment();
   const [loading, setLoading] = useState<boolean>(false);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [error, setError] = useState<string | Object | null>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
+    const requestId = ++requestIdRef.current;
+    let isCurrent = true;
+    const isActive = () => isCurrent && requestIdRef.current === requestId;
+
     scrollMountToTop();
     if (!searchTerm.trim()) {
       setDocuments([]);
       setError(null);
       setLoading(false);
-      return;
+      return () => {
+        isCurrent = false;
+      };
     }
     setLoading(true);
     axios
       .get(`${apiUrl}/text_search`, { params: { text: searchTerm } })
       .then(function (response) {
+        if (!isActive()) {
+          return;
+        }
         setError(null);
         setDocuments(response.data);
       })
       .catch(function (axiosError) {
+        if (!isActive()) {
+          return;
+        }
         // TODO: backend errors if no matches, should return
         //       proper error instead.
         if (axiosError?.response?.status === 404) {
@@ -47,8 +63,15 @@ export const SearchName = () => {
         }
       })
       .finally(() => {
+        if (!isActive()) {
+          return;
+        }
         setLoading(false);
       });
+
+    return () => {
+      isCurrent = false;
+    };
   }, [apiUrl, searchTerm]);
 
   const groupedByType = groupBy(documents, (doc) => doc.doctype);

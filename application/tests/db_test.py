@@ -1348,6 +1348,17 @@ class TestDB(unittest.TestCase):
         self.assertEqual(db.MAX_FUZZY_SEARCH_RESULTS, len(mixed_nodes))
         self.assertEqual("Authentication controls", mixed[0].name)
 
+        # Distinct CRE rows sharing an external_id must not collapse in fuzzy results
+        self.collection.add_cre(defs.CRE(id="940-001", name="SharedExt Alpha"))
+        self.collection.add_cre(defs.CRE(id="940-001", name="SharedExt Beta"))
+        self.collection.session.commit()
+
+        shared_ext_results = self.collection.text_search("SharedExt")
+        self.assertEqual(
+            ["SharedExt Alpha", "SharedExt Beta"],
+            [doc.name for doc in shared_ext_results],
+        )
+
     def test_dbNodeFromNode(self) -> None:
         data = {
             "tool": defs.Tool(
