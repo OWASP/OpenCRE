@@ -1224,22 +1224,97 @@ class TestDB(unittest.TestCase):
             subsection="sub2",
             hyperlink="https://example.com/other",
         )
+        pct_lookalike = defs.Standard(
+            name="OtherStd",
+            section="100 percent coverage",
+            subsection="sub3",
+            hyperlink="https://example.com/other-pct",
+        )
+        underscore_lookalike = defs.Standard(
+            name="OtherStd",
+            section="pass rate check",
+            subsection="sub4",
+            hyperlink="https://example.com/other-under",
+        )
+        backslash_node = defs.Standard(
+            name="OtherStd",
+            section=r"escape\slash check",
+            subsection="sub5",
+            hyperlink="https://example.com/other-slash",
+        )
         self.collection.add_node(pct_node)
         self.collection.add_node(plain_node)
+        self.collection.add_node(pct_lookalike)
+        self.collection.add_node(underscore_lookalike)
+        self.collection.add_node(backslash_node)
 
         # Single-character fuzzy queries must not scan the whole DB
         self.assertEqual([], self.collection.text_search("e"))
         self.assertEqual([], self.collection.text_search("%"))
         self.assertEqual([], self.collection.text_search("_"))
 
-        # Multi-char queries containing LIKE wildcards must match literally
+        # Multi-char queries containing LIKE wildcards or backslashes must match literally
         pct_results = self.collection.text_search("100%")
-        self.assertEqual(1, len(pct_results))
-        self.assertEqual("100% pass_rate check", pct_results[0].section)
+        self.assertEqual(["100% pass_rate check"], [r.section for r in pct_results])
 
         underscore_results = self.collection.text_search("pass_rate")
-        self.assertEqual(1, len(underscore_results))
-        self.assertEqual("100% pass_rate check", underscore_results[0].section)
+        self.assertEqual(
+            ["100% pass_rate check"], [r.section for r in underscore_results]
+        )
+
+        backslash_results = self.collection.text_search(r"escape\slash")
+        self.assertEqual(
+            [r"escape\slash check"], [r.section for r in backslash_results]
+        )
+
+        # Tuple identity keys preserve field boundaries and handle Code nodes safely
+        colon_a = defs.Standard(
+            name="KeyStd",
+            section="a:b",
+            sectionID="c",
+            subsection="sub",
+            hyperlink="https://example.com/colon-a",
+        )
+        colon_b = defs.Standard(
+            name="KeyStd",
+            section="a",
+            sectionID="b:c",
+            subsection="sub",
+            hyperlink="https://example.com/colon-b",
+        )
+        code_node = defs.Code(
+            name="SampleRepoXYZ",
+            hyperlink="https://example.com/sample-repo",
+        )
+        self.collection.add_node(colon_a)
+        self.collection.add_node(colon_b)
+        self.collection.add_node(code_node)
+        self.collection.session.commit()
+
+        self.assertEqual(2, len(self.collection.text_search("KeyStd")))
+        code_results = self.collection.text_search("SampleRepoXYZ")
+        self.assertEqual(["SampleRepoXYZ"], [r.name for r in code_results])
+
+        # Overlapping alias terms must exclude already-selected IDs before LIMIT
+        for idx in range(60):
+            self.collection.add_cre(
+                defs.CRE(
+                    id=f"930-{idx:03d}",
+                    name=f"XXE and XML External Entity {idx:03d}",
+                )
+            )
+        for idx in range(60, 100):
+            self.collection.add_cre(
+                defs.CRE(
+                    id=f"930-{idx:03d}",
+                    name=f"XML External Entity only {idx:03d}",
+                )
+            )
+        self.collection.session.commit()
+
+        xxe_results = self.collection.text_search("xxe")
+        xxe_cres = [doc for doc in xxe_results if isinstance(doc, defs.CRE)]
+        self.assertEqual(db.MAX_FUZZY_SEARCH_RESULTS, len(xxe_cres))
 
         # Fuzzy results are capped per type (CREs and nodes) and ordered deterministically
         for idx in range(db.MAX_FUZZY_SEARCH_RESULTS + 15):

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 import { LoadingAndErrorIndicator } from '../../components/LoadingAndErrorIndicator';
 import { useEnvironment } from '../../hooks';
@@ -8,12 +8,15 @@ import { Document } from '../../types';
 import { scrollMountToTop } from '../../utils';
 import { groupBy } from '../../utils/document';
 import { SearchResults } from './components/SearchResults';
+import { parseSearchTerm } from './searchQuery';
 
 const CRE = 'CRE';
 const NODES = ['Standard', 'Tool', 'Code'];
 
 export const SearchName = () => {
-  const { searchTerm } = useParams<{ searchTerm: string }>();
+  const { search } = useLocation();
+  const { searchTerm: routeSearchTerm } = useParams<{ searchTerm?: string }>();
+  const searchTerm = useMemo(() => parseSearchTerm(search, routeSearchTerm), [search, routeSearchTerm]);
   const { apiUrl } = useEnvironment();
   const [loading, setLoading] = useState<boolean>(false);
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -21,6 +24,12 @@ export const SearchName = () => {
 
   useEffect(() => {
     scrollMountToTop();
+    if (!searchTerm.trim()) {
+      setDocuments([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     axios
       .get(`${apiUrl}/text_search`, { params: { text: searchTerm } })
@@ -31,16 +40,16 @@ export const SearchName = () => {
       .catch(function (axiosError) {
         // TODO: backend errors if no matches, should return
         //       proper error instead.
-        if (axiosError.response.status === 404) {
+        if (axiosError?.response?.status === 404) {
           setError('No results match your search term');
         } else {
-          setError(axiosError.response);
+          setError(axiosError?.response ?? 'Search request failed');
         }
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [searchTerm]);
+  }, [apiUrl, searchTerm]);
 
   const groupedByType = groupBy(documents, (doc) => doc.doctype);
   Object.keys(groupedByType).forEach((key) => {

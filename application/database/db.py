@@ -2802,7 +2802,9 @@ class Node_collection:
                 return list(set(results))
         # fuzzy matches second (per-type bounded, CREs first, deterministic order)
         cre_results: Dict[str, cre_defs.Document] = {}
-        node_results: Dict[str, cre_defs.Document] = {}
+        node_results: Dict[Tuple[Any, ...], cre_defs.Document] = {}
+        seen_cre_ids: set[str] = set()
+        seen_node_ids: set[int] = set()
         for search_term in search_terms:
             normalized_term = search_term.strip()
             if len(normalized_term) < MIN_FUZZY_SEARCH_LENGTH:
@@ -2812,47 +2814,40 @@ class Node_collection:
 
             remaining_cres = MAX_FUZZY_SEARCH_RESULTS - len(cre_results)
             if remaining_cres > 0:
-                dbcres = (
-                    self.session.query(CRE)
-                    .filter(
-                        or_(
-                            func.lower(CRE.name).like(lowered_pattern, escape="\\"),
-                            func.lower(CRE.external_id).like(
-                                lowered_pattern, escape="\\"
-                            ),
-                            func.lower(CRE.description).like(
-                                lowered_pattern, escape="\\"
-                            ),
-                        )
+                cre_query = self.session.query(CRE).filter(
+                    or_(
+                        func.lower(CRE.name).like(lowered_pattern, escape="\\"),
+                        func.lower(CRE.external_id).like(lowered_pattern, escape="\\"),
+                        func.lower(CRE.description).like(lowered_pattern, escape="\\"),
                     )
-                    .order_by(CRE.external_id, CRE.name, CRE.id)
+                )
+                if seen_cre_ids:
+                    cre_query = cre_query.filter(~CRE.id.in_(seen_cre_ids))
+                dbcres = (
+                    cre_query.order_by(CRE.external_id, CRE.name, CRE.id)
                     .limit(remaining_cres)
                     .all()
                 )
+                seen_cre_ids.update(dbcre.id for dbcre in dbcres)
                 for cre in self._hydrate_cres_batch(dbcres):
                     cre_results[cre.id] = cre
 
             remaining_nodes = MAX_FUZZY_SEARCH_RESULTS - len(node_results)
             if remaining_nodes > 0:
-                dbnodes = (
-                    self.session.query(Node)
-                    .filter(
-                        or_(
-                            func.lower(Node.name).like(lowered_pattern, escape="\\"),
-                            func.lower(Node.section).like(lowered_pattern, escape="\\"),
-                            func.lower(Node.subsection).like(
-                                lowered_pattern, escape="\\"
-                            ),
-                            func.lower(Node.link).like(lowered_pattern, escape="\\"),
-                            func.lower(Node.description).like(
-                                lowered_pattern, escape="\\"
-                            ),
-                            func.lower(Node.section_id).like(
-                                lowered_pattern, escape="\\"
-                            ),
-                        )
+                node_query = self.session.query(Node).filter(
+                    or_(
+                        func.lower(Node.name).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.section).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.subsection).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.link).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.description).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.section_id).like(lowered_pattern, escape="\\"),
                     )
-                    .order_by(
+                )
+                if seen_node_ids:
+                    node_query = node_query.filter(~Node.id.in_(seen_node_ids))
+                dbnodes = (
+                    node_query.order_by(
                         Node.name,
                         Node.section,
                         Node.section_id,
@@ -2862,10 +2857,20 @@ class Node_collection:
                     .limit(remaining_nodes)
                     .all()
                 )
+                seen_node_ids.update(dbnode.id for dbnode in dbnodes)
                 for node in self._hydrate_nodes_batch(dbnodes):
                     node_key = (
-                        f"{node.name}:{node.version}:{node.section}:"
-                        f"{node.sectionID}:{node.subsection}:"
+                        node.doctype.value,
+                        node.name,
+                        getattr(node, "version", None),
+                        getattr(node, "section", None),
+                        getattr(node, "sectionID", None),
+                        getattr(node, "subsection", None),
+                        (
+                            getattr(node, "hyperlink", None)
+                            if node.doctype == cre_defs.Credoctypes.Code
+                            else None
+                        ),
                     )
                     node_results[node_key] = node
 

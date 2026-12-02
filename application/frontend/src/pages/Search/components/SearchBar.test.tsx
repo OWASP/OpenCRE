@@ -21,10 +21,18 @@ describe('SearchBar', () => {
 
     fireEvent.change(input, { target: { value: 'C#' } });
     fireEvent.submit(input.closest('form')!);
-    expect(push).toHaveBeenCalledWith('/search/C%23');
+    expect(push).toHaveBeenCalledWith('/search?text=C%23');
 
     fireEvent.change(input, { target: { value: '100%' } });
     fireEvent.submit(input.closest('form')!);
-    expect(push).toHaveBeenCalledWith('/search/100%25');
+    expect(push).toHaveBeenCalledWith('/search?text=100%25');
+
+    fireEvent.change(input, { target: { value: 'Standard:CWE' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(push).toHaveBeenCalledWith('/search?text=Standard%3ACWE');
+
+    fireEvent.change(input, { target: { value: '%23' } });
+    fireEvent.submit(input.closest('form')!);
+    expect(push).toHaveBeenCalledWith('/search?text=%2523');
   });
 });
