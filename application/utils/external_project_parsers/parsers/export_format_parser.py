@@ -34,11 +34,23 @@ def parse_export_format(lfile: List[Dict[str, Any]]) -> Dict[str, List[defs.Docu
     if not lfile:
         return documents
 
-    max_internal_cre_links = len(
-        set([k for k in lfile[0].keys() if k.startswith("CRE")])
-    )
+    raw_keys = list(lfile[0].keys())
+    valid_keys = [k for k in raw_keys if isinstance(k, str) and k.strip()]
+    if len(valid_keys) != len(raw_keys):
+        ignored_keys = [k for k in raw_keys if not isinstance(k, str) or not k.strip()]
+        logger.warning(
+            "Ignoring non-string or empty header keys in export format: %r",
+            ignored_keys,
+        )
+
+    max_internal_cre_links = len(set([k for k in valid_keys if k.startswith("CRE")]))
     standard_names = set(
-        [k.split("|")[0] for k in lfile[0].keys() if not k.startswith("CRE")]
+        [
+            k.split(defs.ExportFormat.separator)[0]
+            for k in valid_keys
+            if not k.startswith("CRE")
+            and k.split(defs.ExportFormat.separator)[0].strip()
+        ]
     )
     logger.info(f"Found standards with names: {standard_names}")
 
