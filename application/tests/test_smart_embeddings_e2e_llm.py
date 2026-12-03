@@ -83,7 +83,7 @@ def _alignment_llm_client() -> Tuple[Any, str]:
         model = os.environ.get("CRE_EMBED_ALIGN_MODEL", "openai/gpt-4o-mini")
         return _LiteLLMAlignClient(model), "litellm-openai"
     if os.environ.get("GEMINI_API_KEY"):
-        model = os.environ.get("CRE_EMBED_ALIGN_MODEL", "gemini/gemini-2.5-flash")
+        model = os.environ.get("CRE_EMBED_ALIGN_MODEL", "gemini/gemini-3.5-flash")
         return _LiteLLMAlignClient(model), "litellm-gemini"
     pytest.fail("unreachable: _skip_no_llm should have skipped")
 

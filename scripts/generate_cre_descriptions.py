@@ -120,7 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--model",
         default=os.environ.get(
             "CRE_DESCRIPTION_MODEL",
-            os.environ.get("CRE_LIBRARIAN_METADATA_MODEL", "gemini/gemini-2.5-flash"),
+            os.environ.get("CRE_LIBRARIAN_METADATA_MODEL", "gemini/gemini-3.5-flash"),
         ),
         help="LiteLLM model id recorded in the approval table",
     )
