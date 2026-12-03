@@ -19,7 +19,7 @@ export const SearchResults = ({ results }) => {
                 <span style={{ margin: '5px' }} />
               )}
               <div key={i} className="accordion ui fluid styled standard-page__links-container">
-                <DocumentNode node={document} linkType={'Standard'} />
+                <DocumentNode node={document} linkType={'Standard'} includeNameInCreUrl />
               </div>
             </>
           );

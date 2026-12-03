@@ -56,8 +56,15 @@ from application.utils.gap_analysis import (
 
 from .. import sqla  # type: ignore
 
-
 BaseModel: DefaultMeta = sqla.Model
+
+MIN_FUZZY_SEARCH_LENGTH = 2
+MAX_FUZZY_SEARCH_RESULTS = 100
+
+
+def _escape_like_term(term: str) -> str:
+    """Escape SQL LIKE wildcards so user input is matched literally."""
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def generate_uuid():
@@ -1988,6 +1995,7 @@ class Node_collection:
         partial: Optional[bool] = False,
         include_only: Optional[List[str]] = None,
         internal_id: Optional[str] = None,
+        exact_name: bool = False,
     ) -> List[cre_defs.CRE]:
         query = CRE.query
         if not external_id and not name and not description and not internal_id:
@@ -2002,7 +2010,9 @@ class Node_collection:
             else:
                 query = query.filter(CRE.external_id.like(external_id))
         if name:
-            if not partial:
+            if exact_name and not partial:
+                query = query.filter(CRE.name == name)
+            elif not partial:
                 query = query.filter(func.lower(CRE.name) == name.lower())
             else:
                 query = query.filter(func.lower(CRE.name).like(name.lower()))
@@ -2793,38 +2803,86 @@ class Node_collection:
                     results.extend(nodes)
             if results:
                 return list(set(results))
-        # fuzzy matches second
-        results = {}
+        # fuzzy matches second (per-type bounded, CREs first, deterministic order)
+        cre_results: Dict[str, cre_defs.Document] = {}
+        node_results: Dict[Tuple[Any, ...], cre_defs.Document] = {}
+        seen_cre_ids: set[str] = set()
+        seen_node_ids: set[int] = set()
         for search_term in search_terms:
-            args = [f"%{search_term}%", "", "", "", "", ""]
-            s = set([p for p in permutations(args, 6)])
-            for combo in s:
-                nodes = self.get_nodes(
-                    name=combo[0],
-                    section=combo[1],
-                    subsection=combo[2],
-                    link=combo[3],
-                    description=combo[4],
-                    partial=True,
-                    ntype=None,  # type: ignore
-                    sectionID=combo[5],
+            normalized_term = search_term.strip()
+            if len(normalized_term) < MIN_FUZZY_SEARCH_LENGTH:
+                continue
+            escaped = _escape_like_term(normalized_term)
+            lowered_pattern = f"%{escaped.lower()}%"
+
+            remaining_cres = MAX_FUZZY_SEARCH_RESULTS - len(cre_results)
+            if remaining_cres > 0:
+                cre_query = self.session.query(CRE).filter(
+                    or_(
+                        func.lower(CRE.name).like(lowered_pattern, escape="\\"),
+                        func.lower(CRE.external_id).like(lowered_pattern, escape="\\"),
+                        func.lower(CRE.description).like(lowered_pattern, escape="\\"),
+                    )
                 )
-                if nodes:
-                    for node in nodes:
-                        node_key = f"{node.name}:{node.version}:{node.section}:{node.sectionID}:{node.subsection}:"
-                        results[node_key] = node
-            args = [f"%{search_term}%", None, None]
-            for combo in permutations(args, 3):
-                cres = self.get_CREs(
-                    name=combo[0],
-                    external_id=combo[1],
-                    description=combo[2],
-                    partial=True,
+                if seen_cre_ids:
+                    cre_query = cre_query.filter(~CRE.id.in_(seen_cre_ids))
+                dbcres = (
+                    cre_query.order_by(CRE.external_id, CRE.name, CRE.id)
+                    .limit(remaining_cres)
+                    .all()
                 )
-                if cres:
-                    for cre in cres:
-                        results[cre.id] = cre
-        return list(results.values())
+                seen_cre_ids.update(dbcre.id for dbcre in dbcres)
+                for dbcre, cre in zip(dbcres, self._hydrate_cres_batch(dbcres)):
+                    cre_results[dbcre.id] = cre
+
+            remaining_nodes = MAX_FUZZY_SEARCH_RESULTS - len(node_results)
+            if remaining_nodes > 0:
+                node_query = self.session.query(Node).filter(
+                    or_(
+                        func.lower(Node.name).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.section).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.subsection).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.link).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.description).like(lowered_pattern, escape="\\"),
+                        func.lower(Node.section_id).like(lowered_pattern, escape="\\"),
+                    )
+                )
+                if seen_node_ids:
+                    node_query = node_query.filter(~Node.id.in_(seen_node_ids))
+                dbnodes = (
+                    node_query.order_by(
+                        Node.name,
+                        Node.section,
+                        Node.section_id,
+                        Node.subsection,
+                        Node.id,
+                    )
+                    .limit(remaining_nodes)
+                    .all()
+                )
+                seen_node_ids.update(dbnode.id for dbnode in dbnodes)
+                for node in self._hydrate_nodes_batch(dbnodes):
+                    node_key = (
+                        node.doctype.value,
+                        node.name,
+                        getattr(node, "version", None),
+                        getattr(node, "section", None),
+                        getattr(node, "sectionID", None),
+                        getattr(node, "subsection", None),
+                        (
+                            getattr(node, "hyperlink", None)
+                            if node.doctype == cre_defs.Credoctypes.Code
+                            else None
+                        ),
+                    )
+                    node_results[node_key] = node
+
+            if (
+                len(cre_results) >= MAX_FUZZY_SEARCH_RESULTS
+                and len(node_results) >= MAX_FUZZY_SEARCH_RESULTS
+            ):
+                break
+        return list(cre_results.values()) + list(node_results.values())
 
     def _expand_text_search_aliases(self, text: str) -> List[str]:
         normalized = text.strip()

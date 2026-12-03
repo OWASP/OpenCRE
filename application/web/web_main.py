@@ -166,6 +166,12 @@ if os.environ.get("POSTHOG_API_KEY") and os.environ.get("POSTHOG_HOST"):
 # path: converter — many CRE names contain "/" (e.g. "MFA/OTP", "Deploy/build").
 @app.route("/rest/v1/name/<path:crename>", methods=["GET"])
 def find_cre(creid: str = None, crename: str = None) -> Any:  # refer
+    exact_name = False
+    if crename is None:
+        name_arg = request.args.get("name")
+        if name_arg and name_arg.strip():
+            crename = name_arg
+            exact_name = True
     if posthog:
         source = request.args.get("source")
         source_norm = ""
@@ -179,7 +185,12 @@ def find_cre(creid: str = None, crename: str = None) -> Any:  # refer
     include_only = request.args.getlist("include_only")
     # opt_osib = request.args.get("osib")
     opt_format = request.args.get("format")
-    cres = database.get_CREs(external_id=creid, name=crename, include_only=include_only)
+    cres = database.get_CREs(
+        external_id=creid,
+        name=crename,
+        include_only=include_only,
+        exact_name=exact_name,
+    )
     if cres:
         if len(cres) > 1:
             logger.error("get by id returned more than one results? This looks buggy")

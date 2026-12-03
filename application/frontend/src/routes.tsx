@@ -109,6 +109,11 @@ export const ROUTES = (capabilities: Capabilities): IRoute[] => [
     showFilter: true,
   },
   {
+    path: SEARCH,
+    component: SearchName,
+    showFilter: true,
+  },
+  {
     path: `/chatbot`,
     component: Chatbot,
     showFilter: false,

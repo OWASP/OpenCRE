@@ -49,7 +49,7 @@ export const groupBy = <T, K extends keyof any>(list: T[], getKey: (item: T) => 
     return previous;
   }, {} as Record<K, T[]>);
 
-export const getInternalUrl = (doc: Document): string => {
+export const getInternalUrl = (doc: Document, includeCreName = false): string => {
   if (doc.doctype.toLowerCase() != 'cre') {
     var standardAPIPath = `/node/${doc.doctype.toLowerCase()}/${doc.name}`;
     if (doc) {
@@ -66,6 +66,9 @@ export const getInternalUrl = (doc: Document): string => {
       }
     }
     return standardAPIPath;
+  }
+  if (includeCreName && doc.name) {
+    return `/cre/${doc.id}?name=${encodeURIComponent(doc.name)}`;
   }
   return `/cre/${doc.id}`;
 };

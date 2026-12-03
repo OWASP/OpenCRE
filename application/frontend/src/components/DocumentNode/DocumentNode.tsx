@@ -31,6 +31,7 @@ export interface DocumentNode {
   node: Document;
   linkType: string;
   hasLinktypeRelatedParent?: Boolean;
+  includeNameInCreUrl?: boolean;
 }
 
 const linkTypesToNest = [TYPE_IS_PART_OF, TYPE_RELATED, TYPE_AUTOLINKED_TO];
@@ -42,6 +43,7 @@ export const DocumentNode: FunctionComponent<DocumentNode> = ({
   node,
   linkType,
   hasLinktypeRelatedParent,
+  includeNameInCreUrl = false,
 }) => {
   const [expanded, setExpanded] = useState<boolean>(false);
   const [showAll, setShowAll] = useState<Record<number, boolean>>({});
@@ -150,7 +152,7 @@ export const DocumentNode: FunctionComponent<DocumentNode> = ({
     return (
       <>
         <div className={`title external-link document-node f2`}>
-          <Link to={getInternalUrl(usedNode)}>
+          <Link to={getInternalUrl(usedNode, includeNameInCreUrl)}>
             <i aria-hidden="true" className="circle icon"></i>
             {getTopicDisplayName(usedNode)}
           </Link>
@@ -167,7 +169,7 @@ export const DocumentNode: FunctionComponent<DocumentNode> = ({
         <LoadingAndErrorIndicator loading={loading} error={error} />
         <div className={`title ${active} document-node`} onClick={() => setExpanded(!expanded)}>
           <i aria-hidden="true" className="dropdown icon"></i>
-          <Link to={getInternalUrl(usedNode)}>{getTopicDisplayName(usedNode)}</Link>
+          <Link to={getInternalUrl(usedNode, includeNameInCreUrl)}>{getTopicDisplayName(usedNode)}</Link>
         </div>
         <div className={`content${active} document-node`}>
           <Hyperlink hyperlink={usedNode.hyperlink} />

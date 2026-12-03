@@ -202,6 +202,52 @@ class TestMain(unittest.TestCase):
             f"id:{cre.id};nameNone",
         )
 
+    def test_find_by_id_disambiguates_shared_external_id_by_name(self) -> None:
+        collection = self.collection
+        alpha = defs.CRE(id="940-001", description="Alpha desc", name="SharedExt Alpha")
+        beta = defs.CRE(id="940-001", description="Beta desc", name="SharedExt Beta")
+        collection.add_cre(alpha)
+        collection.add_cre(beta)
+
+        with self.app.test_client() as client:
+            resp_alpha = client.get("/rest/v1/id/940-001?name=SharedExt%20Alpha")
+            self.assertEqual(200, resp_alpha.status_code)
+            self.assertEqual(
+                {"data": alpha.todict()}, json.loads(resp_alpha.data.decode())
+            )
+
+            resp_beta = client.get("/rest/v1/id/940-001?name=SharedExt%20Beta")
+            self.assertEqual(200, resp_beta.status_code)
+            self.assertEqual(
+                {"data": beta.todict()}, json.loads(resp_beta.data.decode())
+            )
+
+            resp_missing = client.get("/rest/v1/id/940-001?name=SharedExt%20Missing")
+            self.assertEqual(404, resp_missing.status_code)
+
+    def test_find_by_id_name_match_is_case_sensitive(self) -> None:
+        collection = self.collection
+        upper = db.CRE(external_id="940-002", name="Alpha", description="Upper desc")
+        lower = db.CRE(external_id="940-002", name="alpha", description="Lower desc")
+        collection.session.add_all([upper, lower])
+        collection.session.commit()
+
+        with self.app.test_client() as client:
+            resp_upper = client.get("/rest/v1/id/940-002?name=Alpha")
+            self.assertEqual(200, resp_upper.status_code)
+            upper_data = json.loads(resp_upper.data.decode())["data"]
+            self.assertEqual("Alpha", upper_data["name"])
+            self.assertEqual("Upper desc", upper_data["description"])
+
+            resp_lower = client.get("/rest/v1/id/940-002?name=alpha")
+            self.assertEqual(200, resp_lower.status_code)
+            lower_data = json.loads(resp_lower.data.decode())["data"]
+            self.assertEqual("alpha", lower_data["name"])
+            self.assertEqual("Lower desc", lower_data["description"])
+
+            resp_mismatch = client.get("/rest/v1/id/940-002?name=ALPHA")
+            self.assertEqual(404, resp_mismatch.status_code)
+
     def test_find_by_name(self) -> None:
         collection = db.Node_collection().with_graph()
         cres = {

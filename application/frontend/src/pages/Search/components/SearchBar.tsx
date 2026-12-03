@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
 
-import { SEARCH } from '../../../const';
+import { buildSearchLocation } from '../searchQuery';
 
 interface SearchBarState {
   term: string;
@@ -23,7 +23,7 @@ export const SearchBar = () => {
 
     if (term.trim()) {
       setSearch(DEFAULT_SEARCH_BAR_STATE);
-      history.push(`${SEARCH}/${term}`);
+      history.push(buildSearchLocation(term));
     } else {
       setSearch({
         ...search,

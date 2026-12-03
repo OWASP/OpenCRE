@@ -29,30 +29,55 @@ export const CommonRequirementEnumeration = () => {
     const sourceParam = new URLSearchParams(search).get('source');
     return sourceParam && sourceParam.trim().length > 0 ? sourceParam : null;
   }, [search]);
+  const name = useMemo(() => {
+    const nameParam = new URLSearchParams(search).get('name');
+    return nameParam && nameParam.trim().length > 0 ? nameParam : null;
+  }, [search]);
 
   useEffect(() => {
+    let ignore = false;
     setLoading(true);
     setShowAll({});
     scrollMountToTop();
 
-    const params = source ? { params: { source } } : undefined;
+    const requestParams: Record<string, string> = {};
+    if (source) {
+      requestParams.source = source;
+    }
+    if (name) {
+      requestParams.name = name;
+    }
+    const config = Object.keys(requestParams).length > 0 ? { params: requestParams } : undefined;
     axios
-      .get(`${apiUrl}/id/${id}`, params)
+      .get(`${apiUrl}/id/${id}`, config)
       .then(function (response) {
+        if (ignore) {
+          return;
+        }
         setError(null);
         setData(response?.data?.data);
       })
       .catch(function (axiosError) {
-        if (axiosError.response.status === 404) {
+        if (ignore) {
+          return;
+        }
+        if (axiosError?.response?.status === 404) {
           setError('CRE does not exist in the DB, please check your search parameters');
         } else {
-          setError(axiosError.response);
+          setError(axiosError?.response ?? 'Failed to fetch CRE');
         }
       })
       .finally(() => {
+        if (ignore) {
+          return;
+        }
         setLoading(false);
       });
-  }, [id, source, apiUrl]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, name, source, apiUrl]);
 
   const cre = data;
   let filteredCRE;

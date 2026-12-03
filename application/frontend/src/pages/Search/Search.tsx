@@ -4,8 +4,8 @@ import { ArrowDown, Eye, Link2, MessageSquare, Network, Search } from 'lucide-re
 import React, { useEffect, useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 
-import { SEARCH } from '../../const';
 import { useToast } from './hooks/use-toast';
+import { buildSearchLocation } from './searchQuery';
 
 export const SearchPage = () => {
   const { toast } = useToast();
@@ -59,7 +59,7 @@ export const SearchPage = () => {
         description: `Searching for: ${search.term}`,
       });
       setSearch({ term: '', error: '' });
-      history.push(`${SEARCH}/${search.term}`);
+      history.push(buildSearchLocation(search.term));
     } else {
       setSearch({
         ...search,
