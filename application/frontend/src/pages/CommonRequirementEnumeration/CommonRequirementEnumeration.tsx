@@ -35,6 +35,7 @@ export const CommonRequirementEnumeration = () => {
   }, [search]);
 
   useEffect(() => {
+    let ignore = false;
     setLoading(true);
     setShowAll({});
     scrollMountToTop();
@@ -50,19 +51,32 @@ export const CommonRequirementEnumeration = () => {
     axios
       .get(`${apiUrl}/id/${id}`, config)
       .then(function (response) {
+        if (ignore) {
+          return;
+        }
         setError(null);
         setData(response?.data?.data);
       })
       .catch(function (axiosError) {
-        if (axiosError.response.status === 404) {
+        if (ignore) {
+          return;
+        }
+        if (axiosError?.response?.status === 404) {
           setError('CRE does not exist in the DB, please check your search parameters');
         } else {
-          setError(axiosError.response);
+          setError(axiosError?.response ?? 'Failed to fetch CRE');
         }
       })
       .finally(() => {
+        if (ignore) {
+          return;
+        }
         setLoading(false);
       });
+
+    return () => {
+      ignore = true;
+    };
   }, [id, name, source, apiUrl]);
 
   const cre = data;

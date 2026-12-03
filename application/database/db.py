@@ -1995,6 +1995,7 @@ class Node_collection:
         partial: Optional[bool] = False,
         include_only: Optional[List[str]] = None,
         internal_id: Optional[str] = None,
+        exact_name: bool = False,
     ) -> List[cre_defs.CRE]:
         query = CRE.query
         if not external_id and not name and not description and not internal_id:
@@ -2009,7 +2010,9 @@ class Node_collection:
             else:
                 query = query.filter(CRE.external_id.like(external_id))
         if name:
-            if not partial:
+            if exact_name and not partial:
+                query = query.filter(CRE.name == name)
+            elif not partial:
                 query = query.filter(func.lower(CRE.name) == name.lower())
             else:
                 query = query.filter(func.lower(CRE.name).like(name.lower()))
