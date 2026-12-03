@@ -379,6 +379,35 @@ class McpPublicToolsTest(unittest.TestCase):
                     client.call_tool("list_standards", {})
                 self.assertEqual(str(ctx.exception), expected)
 
+    def test_send_failures_hide_secrets_in_odd_base_urls(self) -> None:
+        """No scheme, or a "#" or "?" inside the password, still hides it."""
+        errors = requests.exceptions
+        cases = [
+            (
+                "alice:s3cr3t@127.0.0.1:5999",
+                errors.MissingSchema(),
+                "Request to OpenCRE at 127.0.0.1:5999 failed (MissingSchema)",
+            ),
+            (
+                "http://alice:s3#cr3t@127.0.0.1:5999",
+                errors.ConnectionError(),
+                "Could not reach OpenCRE at http://127.0.0.1:5999 (ConnectionError)",
+            ),
+            (
+                "http://alice:s3?cr3t@127.0.0.1:5999/api?key=s3cr3t",
+                errors.ReadTimeout(),
+                "OpenCRE at http://127.0.0.1:5999/api timed out after 2.5s",
+            ),
+        ]
+        for base_url, error, expected in cases:
+            with self.subTest(base_url=base_url):
+                client = RestClient(
+                    base_url=base_url, session=_FailingSession(error), timeout=2.5
+                )
+                with self.assertRaises(RestClientError) as ctx:
+                    client.call_tool("list_standards", {})
+                self.assertEqual(str(ctx.exception), expected)
+
     def test_missing_required_input_fails(self) -> None:
         client = self._rest()
         with self.assertRaises(RestRequestError):

@@ -24,7 +24,7 @@ from typing import (
     Set,
     Tuple,
 )
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, urljoin
 
 import requests
 from jsonschema import Draft7Validator
@@ -266,10 +266,14 @@ def _send_failure_message(
     exc: requests.RequestException, base_url: str, timeout: float
 ) -> str:
     """Say why the request failed without leaking request details or URL secrets."""
-    parts = urlsplit(base_url)
     # Secrets can sit in user:password@, the query string or the fragment.
-    netloc = parts.netloc.rpartition("@")[2]
-    where = parts._replace(netloc=netloc, query="", fragment="").geturl()
+    # Work on the raw string: without a scheme, urlsplit finds no host part,
+    # and an unencoded "#" or "?" in a password splits it early.
+    scheme, sep, rest = base_url.partition("://")
+    if not sep:
+        scheme, rest = "", base_url
+    rest = re.split(r"[?#]", rest.rpartition("@")[2], maxsplit=1)[0]
+    where = f"{scheme}://{rest}" if sep else rest
     reason = type(exc).__name__
     # Timeout first: ConnectTimeout is also a ConnectionError.
     if isinstance(exc, requests.Timeout):
