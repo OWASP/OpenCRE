@@ -29,15 +29,26 @@ export const CommonRequirementEnumeration = () => {
     const sourceParam = new URLSearchParams(search).get('source');
     return sourceParam && sourceParam.trim().length > 0 ? sourceParam : null;
   }, [search]);
+  const name = useMemo(() => {
+    const nameParam = new URLSearchParams(search).get('name');
+    return nameParam && nameParam.trim().length > 0 ? nameParam : null;
+  }, [search]);
 
   useEffect(() => {
     setLoading(true);
     setShowAll({});
     scrollMountToTop();
 
-    const params = source ? { params: { source } } : undefined;
+    const requestParams: Record<string, string> = {};
+    if (source) {
+      requestParams.source = source;
+    }
+    if (name) {
+      requestParams.name = name;
+    }
+    const config = Object.keys(requestParams).length > 0 ? { params: requestParams } : undefined;
     axios
-      .get(`${apiUrl}/id/${id}`, params)
+      .get(`${apiUrl}/id/${id}`, config)
       .then(function (response) {
         setError(null);
         setData(response?.data?.data);
@@ -52,7 +63,7 @@ export const CommonRequirementEnumeration = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, [id, source, apiUrl]);
+  }, [id, name, source, apiUrl]);
 
   const cre = data;
   let filteredCRE;

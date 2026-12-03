@@ -166,6 +166,10 @@ if os.environ.get("POSTHOG_API_KEY") and os.environ.get("POSTHOG_HOST"):
 # path: converter — many CRE names contain "/" (e.g. "MFA/OTP", "Deploy/build").
 @app.route("/rest/v1/name/<path:crename>", methods=["GET"])
 def find_cre(creid: str = None, crename: str = None) -> Any:  # refer
+    if crename is None:
+        name_arg = request.args.get("name")
+        if name_arg and name_arg.strip():
+            crename = name_arg
     if posthog:
         source = request.args.get("source")
         source_norm = ""
