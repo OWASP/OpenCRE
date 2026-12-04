@@ -115,7 +115,7 @@ def main() -> int:
             if a.enrich:
                 enrich_fn = litellm_router.system_user_fn(
                     os.environ.get(
-                        "CRE_COMPREHENSION_ENRICH_MODEL", "gemini/gemini-2.5-flash-lite"
+                        "CRE_COMPREHENSION_ENRICH_MODEL", "gemini/gemini-3.5-flash-lite"
                     ),
                     extra_try_kwargs={"reasoning_effort": "disable"},
                 )

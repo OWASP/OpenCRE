@@ -3,7 +3,7 @@
 
     python scripts/youtube_extract_eval.py --catalogue /tmp/yt_catalogue.json --sample 40
 
-Calls the LLM (gemini-2.5-flash-lite) only when GEMINI_API_KEY is set; otherwise prints what it would do
+Calls the LLM (gemini-3.5-flash-lite) only when GEMINI_API_KEY is set; otherwise prints what it would do
 and the estimated cost. Prints one record per video plus how many found a speaker / event / date.
 """
 

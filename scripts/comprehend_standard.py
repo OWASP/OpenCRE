@@ -3,7 +3,7 @@
 
     python scripts/comprehend_standard.py --repo OWASP/SAMM [--dry-run] [--limit-docs N]
 
-Env: CRE_COMPREHENSION_BULK_MODEL (default gemini/gemini-2.5-flash),
+Env: CRE_COMPREHENSION_BULK_MODEL (default gemini/gemini-3.5-flash),
      CRE_COMPREHENSION_OVERVIEW_MODEL (default gemini/gemini-2.5-pro).
 """
 
@@ -123,7 +123,7 @@ def main() -> int:
     # Thinking tokens bill as output; per-document extraction does not need them.
     think_off = (os.environ.get("CRE_COMPREHENSION_THINKING", "off") or "off") != "on"
     bulk = litellm_router.system_user_fn(
-        os.environ.get("CRE_COMPREHENSION_BULK_MODEL", "gemini/gemini-2.5-flash"),
+        os.environ.get("CRE_COMPREHENSION_BULK_MODEL", "gemini/gemini-3.5-flash"),
         extra_try_kwargs={"reasoning_effort": "disable"} if think_off else None,
     )
     big = litellm_router.system_user_fn(
@@ -249,7 +249,7 @@ def main() -> int:
                         lite = litellm_router.system_user_fn(
                             os.environ.get(
                                 "CRE_COMPREHENSION_ENRICH_MODEL",
-                                "gemini/gemini-2.5-flash-lite",
+                                "gemini/gemini-3.5-flash-lite",
                             ),
                             extra_try_kwargs={"reasoning_effort": "disable"},
                         )
