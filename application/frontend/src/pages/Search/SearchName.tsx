@@ -20,15 +20,26 @@ export const SearchName = () => {
   const [error, setError] = useState<string | Object | null>(null);
 
   useEffect(() => {
+    // Only the request for the current searchTerm may update state: when the
+    // term changes, the cleanup below cancels the in-flight request and marks
+    // it stale so a slower, earlier response cannot overwrite newer results.
+    let isCurrent = true;
+    const cancelSource = axios.CancelToken.source();
+
     scrollMountToTop();
     setLoading(true);
     axios
-      .get(`${apiUrl}/text_search`, { params: { text: searchTerm } })
+      .get(`${apiUrl}/text_search`, {
+        params: { text: searchTerm },
+        cancelToken: cancelSource.token,
+      })
       .then(function (response) {
+        if (!isCurrent) return;
         setError(null);
         setDocuments(response.data);
       })
       .catch(function (axiosError) {
+        if (!isCurrent || axios.isCancel(axiosError)) return;
         // TODO: backend errors if no matches, should return
         //       proper error instead.
         if (axiosError.response.status === 404) {
@@ -38,8 +49,15 @@ export const SearchName = () => {
         }
       })
       .finally(() => {
-        setLoading(false);
+        if (isCurrent) {
+          setLoading(false);
+        }
       });
+
+    return () => {
+      isCurrent = false;
+      cancelSource.cancel();
+    };
   }, [searchTerm]);
 
   const groupedByType = groupBy(documents, (doc) => doc.doctype);
