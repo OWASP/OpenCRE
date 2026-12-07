@@ -3,10 +3,12 @@
 """Refresh the fixture inputs used by the golden dataset builder."""
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
 import sqlite3
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +24,19 @@ CURATED_FIELDS = {
     "cheatsheet_fixtures": {"id", "section", "text", "title_hint", "section_path"},
     "multilink_pins": {"name", "section_id"},
 }
+
+
+def _load_builder():
+    """Load and return the golden dataset builder module."""
+    builder_path = REPO_ROOT / "scripts" / "build_golden_dataset.py"
+    spec = importlib.util.spec_from_file_location("build_golden_dataset", builder_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Could not load golden dataset builder.")
+
+    builder = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = builder
+    spec.loader.exec_module(builder)
+    return builder
 
 
 def load_json(path):
@@ -209,6 +224,12 @@ def validate_outputs(source_nodes, curated):
                 f"{(node['name'], node['section_id'])}"
             )
 
+        if node["standard"] == "ASVS" and len(cre_ids) > 1:
+            raise ValueError(
+                f"ASVS section {node['section_id']!r} maps to multiple CRE IDs: "
+                f"{cre_ids}"
+            )
+
         key = (node["name"], node["section_id"])
         if key in nodes_by_key:
             raise ValueError(f"Duplicate source-node identity: {key}")
@@ -293,6 +314,30 @@ def write_outputs_atomically(output_dir, files):
             json.loads(staged_path.read_text(encoding="utf-8"))
             staged[filename] = staged_path
 
+        # Validate the dataset derived from staged inputs before publishing.
+        builder = _load_builder()
+        staged_inputs = builder.load_fixture_inputs(staging_dir)
+        generated_rows = builder.build(staged_inputs)
+        slice_counts = {}
+        for row in generated_rows:
+            slice_name = row["slice"]
+            slice_counts[slice_name] = slice_counts.get(slice_name, 0) + 1
+
+        required_slices = {
+            "explicit",
+            "positive",
+            "hard_negative",
+            "update",
+            "ambiguous",
+        }
+        for slice_name in sorted(required_slices):
+            count = slice_counts.get(slice_name, 0)
+            if count < 5:
+                raise ValueError(
+                    f"Generated dataset slice {slice_name!r} has only "
+                    f"{count} rows; at least 5 required."
+                )
+
         for filename in files:
             destination = output_dir / filename
             if destination.exists():
@@ -337,12 +382,20 @@ def refresh(args):
 
     db_uri = Path(args.db).resolve().as_uri() + "?mode=ro"
     conn = sqlite3.connect(db_uri, uri=True)
+    transaction_succeeded = False
     try:
+        conn.execute("BEGIN")
         asvs_nodes = fetch_asvs_nodes(conn)
         validate_asvs_count(asvs_nodes, old_nodes, args.allow_shrink)
 
         if args.repin:
             candidates = fetch_repin_candidates(conn)
+            if len(candidates) < 15 and not args.allow_fewer_pins:
+                raise ValueError(
+                    f"Repinning requires 15 eligible candidates; "
+                    f"found {len(candidates)}. "
+                    "Use --allow-fewer-pins to override."
+                )
             pins = [
                 {"name": node["name"], "section_id": node["section_id"]}
                 for node in candidates
@@ -379,7 +432,13 @@ def refresh(args):
                     )
                 else:
                     pin_nodes.append(database_node)
+        transaction_succeeded = True
     finally:
+        if conn.in_transaction:
+            if transaction_succeeded:
+                conn.commit()
+            else:
+                conn.rollback()
         conn.close()
 
     nodes_by_key = {}
@@ -469,6 +528,11 @@ def main():
         "--repin",
         action="store_true",
         help="reselect the 15 multi-link nodes using the original query",
+    )
+    parser.add_argument(
+        "--allow-fewer-pins",
+        action="store_true",
+        help="allow repinning when fewer than 15 eligible candidates exist",
     )
     parser.add_argument(
         "--allow-shrink",

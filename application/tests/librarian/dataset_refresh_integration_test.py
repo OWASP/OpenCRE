@@ -109,6 +109,71 @@ class TestDatasetRefreshIntegration(unittest.TestCase):
 
 class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
 
+    def test_builder_rejects_duplicate_generated_row_ids(self):
+        """Verify duplicate generated IDs fail before writing the output."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            copied_inputs = temp_path / "dataset_inputs"
+            shutil.copytree(INPUTS_DIR, copied_inputs)
+
+            curated_path = copied_inputs / "curated.json"
+            curated = json.loads(curated_path.read_text(encoding="utf-8"))
+            curated["explicit"].append(curated["explicit"][0])
+            curated_path.write_text(
+                json.dumps(curated, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+            output_path = temp_path / "golden.json"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(BUILDER_SCRIPT),
+                    "--inputs",
+                    str(copied_inputs),
+                    "--out",
+                    str(output_path),
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Duplicate generated dataset row IDs", result.stderr)
+            self.assertFalse(output_path.exists())
+
+    def test_refresh_rejects_staged_dataset_with_undersized_slice(self):
+        """Verify invalid staged datasets are rejected before publishing."""
+        source_nodes, curated = self.load_fixture_data()
+        curated["explicit"] = curated["explicit"][:4]
+
+        files = {
+            "source_nodes.json": source_nodes,
+            "curated.json": curated,
+            "manifest.json": {"test": "new"},
+        }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_dir = Path(temp_dir)
+            original_contents = {}
+
+            for filename in files:
+                destination = output_dir / filename
+                original_contents[filename] = f"original {filename}"
+                destination.write_text(original_contents[filename], encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                ValueError, "explicit.*only 4 rows.*at least 5 required"
+            ):
+                REFRESH_MODULE.write_outputs_atomically(output_dir, files)
+
+            for filename, original_content in original_contents.items():
+                self.assertEqual(
+                    (output_dir / filename).read_text(encoding="utf-8"),
+                    original_content,
+                )
+
     def test_builder_with_copied_inputs_matches_committed_golden(self):
         """Verify committed inputs reproduce the committed golden dataset."""
         committed_golden = (
@@ -166,15 +231,15 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
 
     def test_shrink_guard_accepts_exactly_90_percent(self):
         """Verify the shrink guard accepts exactly 90 percent of ASVS nodes."""
-        old_nodes, _ = self.load_fixture_data()
-        asvs_nodes = [{"standard": "ASVS"}] * 250
+        old_nodes = [{"standard": "ASVS"}] * 100
+        asvs_nodes = [{"standard": "ASVS"}] * 90
         REFRESH_MODULE.validate_asvs_count(asvs_nodes, old_nodes)
 
     def test_shrink_guard_rejects_below_90_percent(self):
         """Verify the shrink guard rejects ASVS counts below 90 percent."""
-        old_nodes, _ = self.load_fixture_data()
-        asvs_nodes = [{"standard": "ASVS"}] * 249
-        with self.assertRaisesRegex(ValueError, "at least 250 required"):
+        old_nodes = [{"standard": "ASVS"}] * 100
+        asvs_nodes = [{"standard": "ASVS"}] * 89
+        with self.assertRaisesRegex(ValueError, "at least 90 required"):
             REFRESH_MODULE.validate_asvs_count(asvs_nodes, old_nodes)
 
     def test_shrink_guard_allows_explicit_override(self):
@@ -204,8 +269,8 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
         ):
             REFRESH_MODULE.validate_outputs(source_nodes, curated)
 
-    def test_validation_rejects_multiple_cre_ids_for_curated_section(self):
-        """Verify validation rejects curated sections with multiple CRE mappings."""
+    def test_validation_rejects_asvs_node_with_multiple_cre_ids(self):
+        """Verify validation rejects ASVS nodes with multiple CRE mappings."""
         source_nodes, curated = self.load_fixture_data()
         section_id = curated["explicit"][0]["asvs_section_id"]
         node = next(
@@ -216,7 +281,7 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
         node["cre_ids"] = sorted(node["cre_ids"] + ["ZZZ-TEST-CRE"])
 
         with self.assertRaisesRegex(
-            ValueError, "must resolve to exactly one ASVS CRE ID"
+            ValueError, "ASVS section .* maps to multiple CRE IDs"
         ):
             REFRESH_MODULE.validate_outputs(source_nodes, curated)
 
@@ -258,6 +323,8 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
                     "INSERT INTO cre_node_links (type, cre, node) " "VALUES (?, ?, ?)",
                     ("test", cre_id, node_id),
                 )
+
+        return asvs_nodes
 
     def test_missing_database_is_not_created(self):
         """Verify a missing database path does not create a database file."""
@@ -435,6 +502,96 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
             ["CHANGED-CRE-1", "CHANGED-CRE-2"],
         )
 
+    def test_repin_rejects_fewer_than_fifteen_candidates(self):
+        """Verify repinning fails without publishing when fewer than 15 exist."""
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            db_path = temp_path / "repin.sqlite"
+            output_dir = temp_path / "output"
+            self.create_database(db_path)
+
+            conn = sqlite3.connect(db_path)
+            self.seed_asvs_nodes(conn)
+
+            for index in range(14):
+                name = f"CWE synthetic {index:02d}"
+                section_id = f"synthetic-{index:02d}"
+                section = f"This is a sufficiently long synthetic section {index}."
+
+                conn.execute(
+                    "INSERT INTO node (id, name, section, section_id) "
+                    "VALUES (?, ?, ?, ?)",
+                    (f"node-{index}", name, section, section_id),
+                )
+
+                for cre_index in range(2):
+                    cre_id = f"CRE-{index:02d}-{cre_index}"
+                    conn.execute(
+                        "INSERT INTO cre (id, external_id) VALUES (?, ?)",
+                        (f"cre-{index}-{cre_index}", cre_id),
+                    )
+                    conn.execute(
+                        "INSERT INTO cre_node_links (type, cre, node) "
+                        "VALUES (?, ?, ?)",
+                        ("test", f"cre-{index}-{cre_index}", f"node-{index}"),
+                    )
+
+            conn.commit()
+            conn.close()
+
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(REFRESH_SCRIPT),
+                    "--db",
+                    str(db_path),
+                    "--out-dir",
+                    str(output_dir),
+                    "--repin",
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("requires 15 eligible candidates; found 14", result.stderr)
+            self.assertFalse(
+                output_dir.exists() and any(output_dir.iterdir()),
+                "Refresh published files despite insufficient repin candidates.",
+            )
+
+            override_dir = temp_path / "override-output"
+            override_result = subprocess.run(
+                [
+                    sys.executable,
+                    str(REFRESH_SCRIPT),
+                    "--db",
+                    str(db_path),
+                    "--out-dir",
+                    str(override_dir),
+                    "--repin",
+                    "--allow-fewer-pins",
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(override_result.returncode, 0, override_result.stderr)
+            self.assertEqual(
+                len(
+                    json.loads(
+                        (override_dir / "curated.json").read_text(encoding="utf-8")
+                    )["multilink_pins"]
+                ),
+                14,
+            )
+            for filename in ("source_nodes.json", "curated.json", "manifest.json"):
+                self.assertTrue((override_dir / filename).is_file())
+
     def test_repin_selects_first_fifteen_eligible_nodes(self):
         """Verify repinning selects the first fifteen eligible nodes."""
         import sqlite3
@@ -446,7 +603,7 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
             self.create_database(db_path)
 
             conn = sqlite3.connect(db_path)
-            self.seed_asvs_nodes(conn)
+            seeded_asvs_nodes = self.seed_asvs_nodes(conn)
 
             for index in range(16):
                 name = f"CWE synthetic {index:02d}"
@@ -514,7 +671,10 @@ class TestDatasetRefreshWithSyntheticDatabase(unittest.TestCase):
             (node["name"], node["section_id"]): node for node in refreshed_nodes
         }
 
-        self.assertEqual(len(refreshed_nodes), 277 + 15)
+        self.assertEqual(
+            len(refreshed_nodes),
+            len(seeded_asvs_nodes) + len(expected_pins),
+        )
 
         for pin in expected_pins:
             key = (pin["name"], pin["section_id"])

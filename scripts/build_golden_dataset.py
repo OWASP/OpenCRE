@@ -383,6 +383,19 @@ def build(inputs: FixtureInputs) -> List[Dict]:
     rows.extend(build_ambiguous(inputs))
     rows.extend(build_positive_cheatsheets(inputs))
 
+    row_ids = [row["id"] for row in rows]
+    seen_ids = set()
+    duplicate_ids = set()
+    for row_id in row_ids:
+        if row_id in seen_ids:
+            duplicate_ids.add(row_id)
+        seen_ids.add(row_id)
+
+    if duplicate_ids:
+        raise ValueError(
+            f"Duplicate generated dataset row IDs: {sorted(duplicate_ids)}"
+        )
+
     return rows
 
 
@@ -404,16 +417,18 @@ def main(argv: List[str]) -> int:
 
     inputs = load_fixture_inputs(Path(args.inputs))
     rows = build(inputs)
-    text = json.dumps(rows, indent=2, ensure_ascii=False) + "\n"
+    output_bytes = (json.dumps(rows, indent=2, ensure_ascii=False) + "\n").encode(
+        "utf-8"
+    )
 
     if args.check:
         if not Path(args.out).exists():
             print(f"--check: output file not found: {args.out}", file=sys.stderr)
             return 1
 
-        existing_text = Path(args.out).read_text(encoding="utf-8")
+        existing_bytes = Path(args.out).read_bytes()
 
-        if existing_text != text:
+        if existing_bytes != output_bytes:
             print(
                 "DRIFT: golden dataset differs from fixture derivation "
                 "(byte-for-byte comparison). "
@@ -425,7 +440,7 @@ def main(argv: List[str]) -> int:
         print(f"OK: golden dataset matches fixture derivation ({len(rows)} rows)")
         return 0
 
-    Path(args.out).write_text(text, encoding="utf-8")
+    Path(args.out).write_bytes(output_bytes)
     print(f"wrote {len(rows)} rows to {args.out}")
     return 0
 
