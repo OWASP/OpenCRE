@@ -475,6 +475,8 @@ def map_analysis_weak_links() -> Any:
         posthog.capture("map_analysis_weak_links", f"standards:{standards}")
 
     key = request.args.get("key")
+    if not key:
+        abort(400, "Please provide a key")
     cache_key = gap_analysis.make_subresources_key(standards=standards, key=key)
 
     database = db.Node_collection()
