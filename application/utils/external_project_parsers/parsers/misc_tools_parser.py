@@ -74,14 +74,13 @@ class MiscTools(ParserInterface):
                 tool_name = title.group("title").strip()
                 cre_id = cre.group("cre").strip()
                 register = True if "register" in values else False
-                type = (
-                    values.get("type")[0] or "Tool"
-                )  # this parser matches tools so this is really optional
-                tool_type = values.get("tool_type")[0] or "Unknown"
-                description = values.get("description")[0] or ""
-                extra_tags = (
-                    values.get("tags")[0].split(",") if "tags" in values else []
-                )
+                type = (values.get("type") or [None])[
+                    0
+                ] or "Tool"  # this parser matches tools so this is really optional
+                tool_type = (values.get("tool_type") or [None])[0] or "Unknown"
+                description = (values.get("description") or [None])[0] or ""
+                raw_tags = (values.get("tags") or [None])[0]
+                extra_tags = raw_tags.split(",") if raw_tags else []
                 if cre_id and register:
                     cres = cache.get_CREs(external_id=cre_id)
                     hyperlink = f"{tool_repo.replace('.git','')}"

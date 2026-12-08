@@ -80,3 +80,48 @@ class TestMiscToolsParser(unittest.TestCase):
             self.assertCountEqual(expected.todict(), tools[0].todict())
             self.maxDiff = None
             mocked_get_cres.assert_called_with(external_id=cre.id)
+
+    @patch("application.database.db.Node_collection.get_CREs")
+    @patch("application.utils.git.clone")
+    def test_parse_tool_optional_query_params_defaults(
+        self,
+        mocked_clone,
+        mocked_get_cres,
+    ) -> None:
+        cre = defs.CRE(id="223-780", name="test")
+        mocked_get_cres.return_value = [cre]
+
+        Repo = namedtuple("Repo", ["working_dir", "url"])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mocked_clone.return_value = Repo(working_dir=tmpdir, url="")
+            readme_content = (
+                "<!-- CRE Link: [223-780](https://www.opencre.org/cre/223-780?register=true) -->\n"
+                "# Minimal Security Tool\n"
+            )
+            with open(os.path.join(tmpdir, "README.md"), "w", encoding="utf-8") as rdm:
+                rdm.write(readme_content)
+
+            tools = misc_tools_parser.MiscTools().parse_tool(
+                tool_repo="https://github.com/example/minimal-tool.git",
+                cache=self.collection,
+            )
+
+        self.assertEqual(len(tools), 1)
+        tool = tools[0]
+        self.assertEqual(tool.name, "Minimal Security Tool")
+        self.assertEqual(tool.tooltype, defs.ToolTypes.Unknown)
+        self.assertEqual(tool.description, "")
+        self.assertEqual(
+            tool.tags,
+            [
+                "family:guidance",
+                "subtype:blog",
+                "audience:developer",
+                "maturity:stable",
+                "source:misc_tools",
+            ],
+        )
+        self.assertEqual(tool.hyperlink, "https://github.com/example/minimal-tool")
+        self.assertEqual(len(tool.links), 1)
+        self.assertEqual(tool.links[0].document.id, "223-780")
+        mocked_get_cres.assert_called_once_with(external_id="223-780")
