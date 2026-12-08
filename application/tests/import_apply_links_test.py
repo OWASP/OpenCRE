@@ -78,6 +78,34 @@ class TestImportApplyLinks(unittest.TestCase):
         self._apply([self._std(True)], [self._std(False)])
         self.assertEqual(self._links(), [])
 
+    def _set_live_type(self, ltype: str) -> None:
+        link = self._links()[0]
+        link.type = ltype
+        sqla.session.commit()
+
+    def test_modify_keeps_unchanged_link_edited_after_staging(self) -> None:
+        self._apply([], [self._std(True)])
+        self._set_live_type(defs.LinkTypes.AutomaticallyLinkedTo.value)
+        changed = self._std(True)
+        changed.description = "new description"
+        self._apply([self._std(True)], [changed])
+        self.assertEqual(
+            self._links()[0].type, defs.LinkTypes.AutomaticallyLinkedTo.value
+        )
+
+    def test_modify_conflicts_when_changed_link_was_edited_after_staging(self) -> None:
+        self._apply([], [self._std(True)])
+        self._set_live_type(defs.LinkTypes.AutomaticallyLinkedTo.value)
+        with self.assertRaises(import_apply.ApplyConflict):
+            self._apply([self._std(True)], [self._std(False)])
+        self.assertEqual(len(self._links()), 1)
+
+    def test_add_for_existing_matching_node_still_applies_links(self) -> None:
+        self._apply([], [self._std(False)])
+        self.assertEqual(self._links(), [])
+        self._apply([], [self._std(True)])
+        self.assertEqual(len(self._links()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
