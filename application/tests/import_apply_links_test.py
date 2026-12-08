@@ -106,6 +106,24 @@ class TestImportApplyLinks(unittest.TestCase):
         self._apply([], [self._std(True)])
         self.assertEqual(len(self._links()), 1)
 
+    def test_modify_accepts_link_already_registered_with_new_type(self) -> None:
+        self._apply([], [self._std(True)])
+        self._set_live_type(defs.LinkTypes.AutomaticallyLinkedTo.value)
+        self._apply(
+            [self._std(True)],
+            [self._std(True, defs.LinkTypes.AutomaticallyLinkedTo)],
+        )
+        self.assertEqual(
+            self._links()[0].type, defs.LinkTypes.AutomaticallyLinkedTo.value
+        )
+
+    def test_add_conflicts_when_live_link_has_different_type(self) -> None:
+        self._apply([], [self._std(False)])
+        std = self._std(True)
+        self._apply([], [self._std(True, defs.LinkTypes.AutomaticallyLinkedTo)])
+        with self.assertRaises(import_apply.ApplyConflict):
+            self._apply([], [std])
+
 
 if __name__ == "__main__":
     unittest.main()

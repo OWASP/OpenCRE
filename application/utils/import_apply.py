@@ -98,8 +98,10 @@ def _apply_cre_links(
 
     Links that did not change between ``before`` and ``after`` are left alone.
     A link that was changed or removed in the change set must still match what
-    the change set expected, otherwise the apply stops with a conflict. A new
-    link is only created when the node does not have that CRE link yet.
+    the change set expected, otherwise the apply stops with a conflict. A live
+    link that already has the new type is accepted. A new link is only created
+    when the node does not have that CRE link yet, and an existing link with a
+    different type is a conflict.
     CREs that do not exist in the database are skipped with a warning.
     """
     wanted = _link_map(after)
@@ -118,14 +120,19 @@ def _apply_cre_links(
         new_type = ltype or defs.LinkTypes.LinkedTo.value
         if ext_id in previous:
             expected = previous[ext_id] or defs.LinkTypes.LinkedTo.value
-            if link is None or link.type != expected:
+            if link is None or link.type not in (expected, new_type):
                 raise ApplyConflict(
                     f"Link conflict for {node.name}:{ext_id}: link changed since staging"
                 )
-            if not dry_run:
+            if not dry_run and link.type != new_type:
                 link.type = new_type
-        elif link is None and not dry_run:
-            sqla.session.add(db.Links(type=new_type, cre=cre.id, node=node.id))
+        elif link is None:
+            if not dry_run:
+                sqla.session.add(db.Links(type=new_type, cre=cre.id, node=node.id))
+        elif link.type != new_type:
+            raise ApplyConflict(
+                f"Link conflict for {node.name}:{ext_id}: link already exists with a different type"
+            )
     for ext_id in set(previous) - set(wanted):
         cre, link = _live_link(node, ext_id)
         if link is None:
