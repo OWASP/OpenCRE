@@ -60,6 +60,59 @@ def _get_node_for_key(key: Tuple[str, str, str]) -> db.Node | None:
     return q.first()
 
 
+def _links_of(doc: Dict[str, Any]) -> set:
+    return {
+        (lc.get("id"), lc.get("ltype") or defs.LinkTypes.LinkedTo.value)
+        for lc in (doc.get("linked_cres") or [])
+        if lc.get("id")
+    }
+
+
+def _apply_cre_links(
+    node: db.Node,
+    after: Dict[str, Any],
+    before: Dict[str, Any] | None = None,
+) -> None:
+    """Create the CRE links listed in the change set document for this node.
+
+    Links that were in ``before`` but are not in ``after`` are removed. CREs that
+    do not exist in the database are skipped with a warning.
+    """
+    wanted = {
+        lc.get("id"): lc.get("ltype") or defs.LinkTypes.LinkedTo.value
+        for lc in (after.get("linked_cres") or [])
+        if lc.get("id")
+    }
+    previous = {
+        lc.get("id") for lc in ((before or {}).get("linked_cres") or []) if lc.get("id")
+    }
+    for ext_id, ltype in wanted.items():
+        cre = sqla.session.query(db.CRE).filter(db.CRE.external_id == ext_id).first()
+        if cre is None:
+            logger.warning(
+                "cannot link %s to CRE %s, no such CRE in the database",
+                node.name,
+                ext_id,
+            )
+            continue
+        link = (
+            sqla.session.query(db.Links)
+            .filter(db.Links.cre == cre.id, db.Links.node == node.id)
+            .first()
+        )
+        if link:
+            link.type = ltype
+        else:
+            sqla.session.add(db.Links(type=ltype, cre=cre.id, node=node.id))
+    for ext_id in previous - set(wanted):
+        cre = sqla.session.query(db.CRE).filter(db.CRE.external_id == ext_id).first()
+        if cre is None:
+            continue
+        sqla.session.query(db.Links).filter(
+            db.Links.cre == cre.id, db.Links.node == node.id
+        ).delete()
+
+
 def apply_changeset(
     *,
     run_id: str,
@@ -114,20 +167,21 @@ def apply_changeset(
                         f"Add conflict for key={key}: node already exists"
                     )
                 if not dry_run:
-                    sqla.session.add(
-                        db.Node(
-                            name=(incoming.get("name") or key[0]),
-                            section=(incoming.get("section") or ""),
-                            subsection=(incoming.get("subsection") or ""),
-                            section_id=(incoming.get("sectionID") or ""),
-                            description=(incoming.get("description") or ""),
-                            ntype=defs.Credoctypes.Standard.value,
-                            tags="",
-                            version="",
-                            link="",
-                            metadata_json={},
-                        )
+                    new_node = db.Node(
+                        name=(incoming.get("name") or key[0]),
+                        section=(incoming.get("section") or ""),
+                        subsection=(incoming.get("subsection") or ""),
+                        section_id=(incoming.get("sectionID") or ""),
+                        description=(incoming.get("description") or ""),
+                        ntype=defs.Credoctypes.Standard.value,
+                        tags="",
+                        version="",
+                        link="",
+                        metadata_json={},
                     )
+                    sqla.session.add(new_node)
+                    sqla.session.flush()
+                    _apply_cre_links(new_node, incoming)
                 applied += 1
 
             elif isinstance(op, import_diff.RemoveControl):
@@ -147,7 +201,7 @@ def apply_changeset(
                     raise ApplyConflict(f"Modify conflict for key={key}: node missing")
                 if not _same_doc(_doc_from_node(current), before):
                     raise ApplyConflict(f"Modify conflict for key={key}: stale before")
-                if _same_doc(before, after):
+                if _same_doc(before, after) and _links_of(before) == _links_of(after):
                     skipped += 1
                     continue
                 if not dry_run:
@@ -157,6 +211,7 @@ def apply_changeset(
                     current.section_id = after.get("sectionID") or ""
                     current.description = after.get("description") or ""
                     sqla.session.add(current)
+                    _apply_cre_links(current, after, before)
                 applied += 1
 
         if dry_run:
