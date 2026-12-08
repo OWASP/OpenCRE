@@ -62,6 +62,23 @@ def _standard_content_hash(std: defs.Standard) -> str:
     )
 
 
+def _standard_cre_links(std: defs.Standard) -> Set[Tuple[str, str]]:
+    """Set of (cre id, link type) for the CRE links of a standard."""
+    out: Set[Tuple[str, str]] = set()
+    for link in getattr(std, "links", None) or []:
+        doc = getattr(link, "document", None)
+        if doc is None or getattr(doc, "doctype", None) != defs.Credoctypes.CRE:
+            continue
+        ltype = getattr(link, "ltype", "")
+        out.add(
+            (
+                getattr(doc, "id", "") or "",
+                str(getattr(ltype, "value", ltype) or ""),
+            )
+        )
+    return out
+
+
 def standard_snapshot_map(
     standards: List[defs.Standard],
 ) -> Dict[Tuple[str, str, str], str]:
@@ -94,6 +111,7 @@ def diff_standards(
         (prev_map[k], new_map[k])
         for k in (prev_keys & new_keys)
         if _standard_content_hash(prev_map[k]) != _standard_content_hash(new_map[k])
+        or _standard_cre_links(prev_map[k]) != _standard_cre_links(new_map[k])
     ]
 
     return StandardDiff(added=added, removed=removed, modified=modified)
@@ -178,6 +196,11 @@ def _standard_to_dict(std: defs.Standard) -> Dict[str, Any]:
                 {
                     "id": getattr(doc, "id", ""),
                     "name": getattr(doc, "name", ""),
+                    "ltype": str(
+                        getattr(getattr(link, "ltype", ""), "value", None)
+                        or getattr(link, "ltype", "")
+                        or defs.LinkTypes.LinkedTo.value
+                    ),
                 }
             )
     if linked_cres:

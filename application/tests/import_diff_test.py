@@ -145,6 +145,37 @@ class TestImportDiff(unittest.TestCase):
         self.assertEqual(len(loaded), 1)
         self.assertEqual(loaded[0].op, "add_control")
 
+    def test_diff_standards_detects_links_only_change(self) -> None:
+        cre = defs.CRE(id="111-111", name="some cre", description="d")
+        plain = defs.Standard(
+            name="ASVS", section="1.1", sectionID="1.1", description="x"
+        )
+        linked = defs.Standard(
+            name="ASVS",
+            section="1.1",
+            sectionID="1.1",
+            description="x",
+            links=[defs.Link(document=cre, ltype=defs.LinkTypes.LinkedTo)],
+        )
+        result = diff_standards([plain], [linked])
+        self.assertEqual(len(result.modified), 1)
+        self.assertEqual(len(diff_standards([linked], [linked]).modified), 0)
+
+    def test_change_set_document_carries_link_type(self) -> None:
+        cre = defs.CRE(id="111-111", name="some cre", description="d")
+        linked = defs.Standard(
+            name="ASVS",
+            section="1.1",
+            sectionID="1.1",
+            description="x",
+            links=[defs.Link(document=cre, ltype=defs.LinkTypes.AutomaticallyLinkedTo)],
+        )
+        ops = diff_to_change_set(diff_standards([], [linked]))
+        self.assertEqual(
+            ops[0].document["linked_cres"][0]["ltype"],
+            defs.LinkTypes.AutomaticallyLinkedTo.value,
+        )
+
     def test_detect_manual_edit_keys(self) -> None:
         baseline = [
             defs.Standard(
