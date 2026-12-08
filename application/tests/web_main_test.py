@@ -1182,6 +1182,18 @@ class TestMain(unittest.TestCase):
             )
             self.assertEqual(404, response.status_code)
 
+    def test_gap_analysis_weak_links_missing_key(self) -> None:
+        with self.app.test_client() as client:
+            for query in (
+                "standard=aaa&standard=bbb",
+                "standard=aaa&standard=bbb&key=",
+            ):
+                response = client.get(
+                    f"/rest/v1/map_analysis_weak_links?{query}",
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(400, response.status_code)
+
     @patch.object(db, "Node_collection")
     def test_gap_analysis_weak_links_response(self, db_mock) -> None:
         expected = {"result": "hello"}
