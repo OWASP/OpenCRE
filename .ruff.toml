@@ -8,7 +8,7 @@ ignore = [
     "E701",  # Black compatibility: single-line ellipsis definitions
     "E711",  # SQLAlchemy compatibility: preserve column == None expressions
     "E712",  # SQLAlchemy compatibility: preserve column == True/False expressions
-    "F403",  # Allow wildcard imports to avoid unnecessary migration overhead in v1
+    "F403",  # Allow wildcard imports to avoid unnecessary overhead
     "F405",  # Avoid flagging names potentially resolved through intentional wildcard imports
 ]
 
