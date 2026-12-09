@@ -131,7 +131,7 @@ Before deploy or `flask db upgrade`: `make alembic-guardrail` (or `python script
 ## OpenCRE commands
 
 ```bash
-make lint              # black + frontend prettier
+make lint              # black + ruff + frontend prettier
 make mypy              # Python typecheck
 make test              # Python unittest suite
 make frontend          # yarn build (when TS/TSX changed)
