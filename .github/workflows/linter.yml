@@ -50,5 +50,6 @@ jobs:
         uses: github/super-linter@v6
         env:
           VALIDATE_PYTHON_BLACK: true
+          VALIDATE_PYTHON_RUFF: true
           VALIDATE_ALL_CODEBASE: false
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

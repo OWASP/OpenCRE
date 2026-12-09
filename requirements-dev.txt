@@ -76,10 +76,9 @@ nose
 sqlalchemy-stubs
 types-PyYAML
 typing-inspect
-pycodestyle
-pyflakes
 
 # lint / test / typecheck
+ruff==0.3.7
 black==24.4.2
 coverage
 mypy

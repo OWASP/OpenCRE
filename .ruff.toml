@@ -1,0 +1,17 @@
+[lint]
+select = ["E", "F", "W605"]
+
+ignore = [
+    "E203",  # Avoid conflicts between Black and Ruff in slice whitespace formatting
+    "E402",  # Allow flexible import placement in v1 
+    "E501",  # Delegate line-length formatting to Black
+    "E701",  # Black compatibility: single-line ellipsis definitions
+    "E711",  # SQLAlchemy compatibility: preserve column == None expressions
+    "E712",  # SQLAlchemy compatibility: preserve column == True/False expressions
+    "F403",  # Allow wildcard imports to avoid unnecessary migration overhead in v1
+    "F405",  # Avoid flagging names potentially resolved through intentional wildcard imports
+]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"] # Often exposes imports as package-level APIs
+"migrations/versions/*.py" = ["F401"] 
