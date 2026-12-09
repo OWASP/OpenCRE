@@ -52,4 +52,5 @@ jobs:
           VALIDATE_PYTHON_BLACK: true
           VALIDATE_PYTHON_RUFF: true
           VALIDATE_ALL_CODEBASE: false
+          LINTER_RULES_PATH: .
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
