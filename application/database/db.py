@@ -2775,7 +2775,10 @@ class Node_collection:
                 args = txt.split(":") if ":" in txt else txt.split(" ")
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
-                s = set([p for p in permutations(args, 4)])
+                # the structured form only has name, section, subsection and
+                # sectionID, more pieces than that is plain text so skip the
+                # permutations (their number grows roughly as n^4)
+                s = set([p for p in permutations(args, 4)]) if len(args) <= 4 else set()
                 for combo in s:
                     nodes = self.get_nodes(
                         name=combo[0],

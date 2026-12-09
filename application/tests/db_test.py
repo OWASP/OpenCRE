@@ -1180,6 +1180,24 @@ class TestDB(unittest.TestCase):
             res = self.collection.text_search(k)
             self.assertCountEqual(res, val)
 
+    def test_text_search_structured_query_with_many_pieces_is_bounded(self) -> None:
+        """A 'Standard:' query with more than 4 pieces should not run one
+        get_nodes query per permutation of the pieces."""
+        collection = db.Node_collection()
+        collection.add_node(defs.Standard(name="Bar", section="blah", sectionID="1"))
+
+        with patch.object(
+            db.Node_collection, "get_nodes", wraps=collection.get_nodes
+        ) as spy:
+            collection.text_search("Standard:" + ":".join(f"a{i}" for i in range(15)))
+        # fuzzy search runs a handful of queries, the 15 pieces must not
+        # add 15*14*13*12 permutation queries on top
+        self.assertLess(spy.call_count, 100)
+
+        # up to 4 pieces still work as before
+        found = collection.text_search("Standard:Bar:blah")
+        self.assertEqual([n.name for n in found], ["Bar"])
+
     def test_text_search_expands_xxe_aliases(self) -> None:
         xxe_cre = defs.CRE(
             id="764-507",
