@@ -2772,13 +2772,17 @@ class Node_collection:
             txt = match.group("val")
             results: List[cre_defs.Document] = []
             if txt:
-                args = txt.split(":") if ":" in txt else txt.split(" ")
+                sep = ":" if ":" in txt else " "
+                # a url in the text has its own ":" so take it out before
+                # splitting, and ignore empty pieces (they are padded back below)
+                no_urls = re.sub(r"https?://\S+", "", txt)
+                args = [a for a in no_urls.split(sep) if a]
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
                 # the structured form only has name, section, subsection and
                 # sectionID, more pieces than that is plain text so skip the
                 # permutations (their number grows roughly as n^4)
-                s = set([p for p in permutations(args, 4)]) if len(args) <= 4 else set()
+                s = set(permutations(args, 4)) if len(args) <= 4 else set()
                 for combo in s:
                     nodes = self.get_nodes(
                         name=combo[0],

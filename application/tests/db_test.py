@@ -1184,7 +1184,14 @@ class TestDB(unittest.TestCase):
         """A 'Standard:' query with more than 4 pieces should not run one
         get_nodes query per permutation of the pieces."""
         collection = db.Node_collection()
-        collection.add_node(defs.Standard(name="Bar", section="blah", sectionID="1"))
+        collection.add_node(
+            defs.Standard(
+                name="Bar",
+                section="blah",
+                sectionID="1",
+                hyperlink="https://example.com",
+            )
+        )
 
         with patch.object(
             db.Node_collection, "get_nodes", wraps=collection.get_nodes
@@ -1197,6 +1204,15 @@ class TestDB(unittest.TestCase):
         # up to 4 pieces still work as before
         found = collection.text_search("Standard:Bar:blah")
         self.assertEqual([n.name for n in found], ["Bar"])
+
+        # empty pieces and a trailing hyperlink must not push a short query
+        # over the limit
+        for query in [
+            "Standard:Bar:blah::1:",
+            "Standard:Bar:blah:1::https://example.com",
+        ]:
+            found = collection.text_search(query)
+            self.assertEqual([n.name for n in found], ["Bar"], query)
 
     def test_text_search_expands_xxe_aliases(self) -> None:
         xxe_cre = defs.CRE(
