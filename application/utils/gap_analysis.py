@@ -24,6 +24,7 @@ PENALTIES = {
 GAP_ANALYSIS_TIMEOUT = "129600s"  # 36 hours
 PRELOAD_MAX_FAILURES = 10
 PRELOAD_POLL_SECONDS = 30
+PRELOAD_REQUEST_TIMEOUT_SECONDS = 60
 OPENCRE_STANDARD_NAME = "OpenCRE"
 OPENCRE_OVERLAP_LINK_TYPES = (
     defs.LinkTypes.LinkedTo,
@@ -412,23 +413,38 @@ def preload(target_url: str) -> List[str]:
     map_analysis enqueues a new job when the last one ended without a result (or
     its in-flight key expired). Seeing the same job again clears the count. After
     PRELOAD_MAX_FAILURES failures in a row a pair is dropped, so one bad pair
-    cannot block the run forever.
+    cannot block the run forever. A request error, a timeout, or a body that is
+    not a JSON object also counts as a failure for that pair only.
 
     Returns the dropped pairs as ``A->B`` strings.
     """
-    standards_request = requests.get(f"{target_url}/rest/v1/standards")
+    standards_request = requests.get(
+        f"{target_url}/rest/v1/standards", timeout=PRELOAD_REQUEST_TIMEOUT_SECONDS
+    )
     standards = standards_request.json()
 
     def poll_pair(sa: str, sb: str) -> Tuple[bool, Optional[str]]:
         """Returns (cached, job_id)."""
-        res = requests.get(
-            f"{target_url}/rest/v1/map_analysis?standard={sa}&standard={sb}"
-        )
+        try:
+            res = requests.get(
+                f"{target_url}/rest/v1/map_analysis?standard={sa}&standard={sb}",
+                timeout=PRELOAD_REQUEST_TIMEOUT_SECONDS,
+            )
+        except requests.RequestException as exc:
+            logger.warning("%s->%s request failed: %s", sa, sb, exc)
+            return False, None
         if res.status_code != 200:
             logger.warning("%s->%s returned %s", sa, sb, res.status_code)
             return False, None
 
-        tojson = res.json()
+        try:
+            tojson = res.json()
+        except ValueError:
+            logger.warning("%s->%s returned 200 with a body that is not JSON", sa, sb)
+            return False, None
+        if not isinstance(tojson, dict):
+            logger.warning("%s->%s returned 200 with a non-object JSON body", sa, sb)
+            return False, None
         if tojson.get("result"):
             return True, None
         if tojson.get("job_id"):

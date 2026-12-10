@@ -2,6 +2,8 @@ import unittest
 from typing import Any, Callable, Dict, List
 from unittest.mock import MagicMock, patch
 
+import requests
+
 from application.utils import gap_analysis
 
 
@@ -19,8 +21,10 @@ class PreloadTest(unittest.TestCase):
         self, standards: List[str], answer: Callable[[str, int], MagicMock]
     ) -> Dict[str, Any]:
         polls: Dict[str, int] = {}
+        timeouts: List[Any] = []
 
-        def fake_get(url: str) -> MagicMock:
+        def fake_get(url: str, **kwargs: Any) -> MagicMock:
+            timeouts.append(kwargs.get("timeout"))
             if url.endswith("/rest/v1/standards"):
                 return _response(body=standards)
             pair = url.split("standard=", 1)[1].replace("&standard=", "->")
@@ -31,7 +35,12 @@ class PreloadTest(unittest.TestCase):
             "application.utils.gap_analysis.time.sleep"
         ) as sleep:
             dropped = gap_analysis.preload(target_url="http://x")
-        return {"dropped": dropped, "polls": polls, "sleeps": sleep.call_count}
+        return {
+            "dropped": dropped,
+            "polls": polls,
+            "sleeps": sleep.call_count,
+            "timeouts": timeouts,
+        }
 
     def test_all_pairs_cached_needs_one_pass_and_no_sleep(self) -> None:
         out = self._run(["A", "B"], lambda _p, _n: _response(body={"result": {"k": 1}}))
@@ -99,6 +108,49 @@ class PreloadTest(unittest.TestCase):
             self._run(["A", "B"], lambda _p, _n: _response(status=404))
         self.assertFalse(any("preloaded successfully" in m for m in logs.output))
         self.assertTrue(any("A->B" in m and "ERROR" in m for m in logs.output))
+
+    def test_every_request_has_a_timeout(self) -> None:
+        # Without a timeout a hung server blocks preload forever and the
+        # failure cap never applies.
+        out = self._run(["A", "B"], lambda _p, _n: _response(body={"result": {"k": 1}}))
+        self.assertEqual(3, len(out["timeouts"]))
+        self.assertTrue(
+            all(
+                t == gap_analysis.PRELOAD_REQUEST_TIMEOUT_SECONDS
+                for t in out["timeouts"]
+            )
+        )
+
+    def test_request_errors_count_as_failures_for_that_pair(self) -> None:
+        def answer(pair: str, _n: int) -> MagicMock:
+            if pair == "A->B":
+                raise requests.Timeout("read timed out")
+            return _response(body={"result": {"k": 1}})
+
+        out = self._run(["A", "B"], answer)
+        self.assertEqual(["A->B"], out["dropped"])
+        self.assertEqual(gap_analysis.PRELOAD_MAX_FAILURES, out["polls"]["A->B"])
+        self.assertEqual(1, out["polls"]["B->A"])
+
+    def test_invalid_json_body_counts_as_a_failure(self) -> None:
+        def answer(pair: str, _n: int) -> MagicMock:
+            if pair == "A->B":
+                res = _response()
+                res.json.side_effect = ValueError("Expecting value")
+                return res
+            return _response(body={"result": {"k": 1}})
+
+        out = self._run(["A", "B"], answer)
+        self.assertEqual(["A->B"], out["dropped"])
+
+    def test_non_object_json_body_counts_as_a_failure(self) -> None:
+        def answer(pair: str, _n: int) -> MagicMock:
+            if pair == "A->B":
+                return _response(body=["not", "an", "object"])
+            return _response(body={"result": {"k": 1}})
+
+        out = self._run(["A", "B"], answer)
+        self.assertEqual(["A->B"], out["dropped"])
 
 
 if __name__ == "__main__":
