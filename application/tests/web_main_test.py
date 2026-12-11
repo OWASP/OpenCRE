@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
 import rq
+from rq.results import Result
 import os
 import networkx as nx
 
@@ -844,6 +845,44 @@ class TestMain(unittest.TestCase):
             self.assertEqual("aaa", kwargs["kwargs"]["importing_name"])
             self.assertEqual("bbb", kwargs["kwargs"]["peer_name"])
             self.assertEqual(GAP_ANALYSIS_TIMEOUT, kwargs["timeout"])
+
+    @patch.object(rq.job.Job, "fetch")
+    @patch.object(app_redis, "connect")
+    def test_fetch_job_returns_result_of_finished_job(
+        self, redis_conn_mock, fetch_mock
+    ) -> None:
+        """A finished run_gap_pair_job returns {"result": ...}; pass it to the poller."""
+        ga_result = {"result": {"aaa-1": {"start": {}, "paths": {}, "extra": 0}}}
+        finished_job = Mock()
+        finished_job.get_status.return_value = rq.job.JobStatus.FINISHED
+        finished_job.latest_result.return_value = SimpleNamespace(
+            type=Result.Type.SUCCESSFUL,
+            Type=Result.Type,
+            return_value=ga_result,
+        )
+        fetch_mock.return_value = finished_job
+        with self.app.test_client() as client:
+            response = client.get("/rest/v1/ma_job_results?id=ABC")
+            self.assertEqual(200, response.status_code)
+            self.assertEqual(ga_result, json.loads(response.data))
+
+    @patch.object(rq.job.Job, "fetch")
+    @patch.object(app_redis, "connect")
+    def test_fetch_job_finished_without_result_object_is_an_error(
+        self, redis_conn_mock, fetch_mock
+    ) -> None:
+        """A finished job must not report "finished" forever, or the UI polls forever."""
+        finished_job = Mock()
+        finished_job.get_status.return_value = rq.job.JobStatus.FINISHED
+        finished_job.latest_result.return_value = SimpleNamespace(
+            type=Result.Type.SUCCESSFUL,
+            Type=Result.Type,
+            return_value={},
+        )
+        fetch_mock.return_value = finished_job
+        with self.app.test_client() as client:
+            response = client.get("/rest/v1/ma_job_results?id=ABC")
+            self.assertEqual(500, response.status_code)
 
     @patch.object(db, "Node_collection")
     @patch.object(rq.Queue, "enqueue_call")
