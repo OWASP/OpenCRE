@@ -121,6 +121,34 @@ class BreakoffRuleTest(unittest.TestCase):
         self.assertLessEqual(len(render_passages(passages)), 3000)
         self.assertGreater(min(len(p.content) for p in passages), 900)
 
+    def test_headers_over_budget_drop_the_lowest_ranked_passages(self) -> None:
+        title = "T" * 60
+        passages = [
+            ChatPassage(
+                str(i), KIND_STANDARD, 0.9, rank=i, title=title, content="x" * 500
+            )
+            for i in range(1, 6)
+        ]
+        kept = fit_to_budget(200, passages)
+        self.assertEqual([1, 2], [p.rank for p in kept])
+        self.assertLessEqual(len(render_passages(kept)), 200)
+        self.assertTrue(all(p.content for p in kept))
+
+    def test_no_room_for_any_content_returns_nothing(self) -> None:
+        passages = [
+            ChatPassage(
+                "a", KIND_STANDARD, 0.9, rank=1, title="T" * 300, content="x" * 50
+            )
+        ]
+        self.assertEqual([], fit_to_budget(100, passages))
+
+    def test_passages_that_fit_are_all_kept(self) -> None:
+        passages = [
+            ChatPassage(str(i), KIND_STANDARD, 0.9, rank=i, content="x" * 100)
+            for i in range(1, 4)
+        ]
+        self.assertEqual(passages, fit_to_budget(8000, passages))
+
 
 # ---------------------------------------------------------- retriever, pgvector
 class ChatRetrieverPgvectorTest(unittest.TestCase):

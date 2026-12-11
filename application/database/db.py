@@ -3170,8 +3170,8 @@ class Node_collection:
         """
         try:
             self.session.rollback()
-        except Exception:  # noqa: BLE001 - best effort only
-            pass
+        except Exception as exc:  # noqa: BLE001 - best effort only
+            logger.debug("rollback after a failed pgvector query also failed: %s", exc)
 
     def find_most_similar_embedding_id(
         self,

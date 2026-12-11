@@ -146,19 +146,41 @@ def rendered_overhead(passages: Sequence[ChatPassage]) -> int:
     return per_passage + 2 * (len(passages) - 1)  # blank-line separators
 
 
-def fit_to_budget(total_chars: int, passages: Sequence[ChatPassage]) -> None:
-    """Trim passage content so the rendered block fits ``total_chars``, as far as
-    it can: headers are never cut, so a budget below them is overrun.
+def _allocate(remaining: int, lengths: Sequence[int]) -> List[int]:
+    """Split ``remaining`` chars over passages of ``lengths``, shortest first,
+    so short passages keep all their text and hand the rest to long ones."""
+    alloc = [0] * len(lengths)
+    order = sorted(range(len(lengths)), key=lambda i: lengths[i])
+    for n, i in enumerate(order):
+        share = remaining // (len(order) - n)
+        alloc[i] = min(lengths[i], share)
+        remaining -= alloc[i]
+    return alloc
 
-    Short passages keep all their text and hand what they do not use to the
-    long ones, so a page of real text is not cut down to the size of a CRE stub.
+
+def fit_to_budget(
+    total_chars: int, passages: Sequence[ChatPassage]
+) -> List[ChatPassage]:
+    """Trim passage content so the rendered block fits ``total_chars``, and
+    return the passages that still fit, best first.
+
+    Headers are never cut. When they leave too little room, the lowest-ranked
+    passages are dropped until every remaining passage that has content keeps
+    some of it, so no header is sent without its text. If nothing with content
+    fits, the result is empty and the caller takes the same no-result fallback
+    as when nothing cleared the floor.
     """
-    remaining = max(0, total_chars - rendered_overhead(passages))
-    shortest_first = sorted(passages, key=lambda p: len(p.content))
-    for i, p in enumerate(shortest_first):
-        share = remaining // (len(shortest_first) - i)
-        p.content = p.content[:share]
-        remaining -= len(p.content)
+    kept = list(passages)
+    while kept:
+        remaining = total_chars - rendered_overhead(kept)
+        if remaining > 0:
+            alloc = _allocate(remaining, [len(p.content) for p in kept])
+            if all(a > 0 or not p.content for a, p in zip(alloc, kept)):
+                for a, p in zip(alloc, kept):
+                    p.content = p.content[:a]
+                return kept if any(p.content for p in kept) else []
+        kept.pop()
+    return []
 
 
 def render_passages(passages: Sequence[ChatPassage]) -> str:
@@ -364,7 +386,7 @@ class ChatRetriever:
             p.rank = i
         # Budget the *rendered* block (headers, URLs, separators included), so
         # what the model sees is exactly what the references table advertises.
-        fit_to_budget(self.char_budget, passages)
+        passages = fit_to_budget(self.char_budget, passages)
         if passages:
             logger.info(
                 "chat retrieval: %d passages (%s), best=%.3f, cut=%.3f",
