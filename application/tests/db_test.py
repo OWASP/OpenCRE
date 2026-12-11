@@ -1214,6 +1214,26 @@ class TestDB(unittest.TestCase):
             found = collection.text_search(query)
             self.assertEqual([n.name for n in found], ["Bar"], query)
 
+    def test_text_search_query_with_only_a_hyperlink_does_not_raise(self) -> None:
+        """A structured query whose pieces are all empty, such as one that
+        only carries a hyperlink, must return no results instead of raising
+        from get_nodes with no values to filter on."""
+        collection = db.Node_collection()
+        collection.add_node(
+            defs.Standard(
+                name="Bar",
+                section="blah",
+                sectionID="1",
+                hyperlink="https://example.com",
+            )
+        )
+
+        for query in [
+            "Standard::https://example.com",
+            "Standard::",
+        ]:
+            self.assertEqual(collection.text_search(query), [], query)
+
     def test_text_search_expands_xxe_aliases(self) -> None:
         xxe_cre = defs.CRE(
             id="764-507",
