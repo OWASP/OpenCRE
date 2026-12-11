@@ -2781,7 +2781,7 @@ class Node_collection:
                 # keep a trailing url as a filter instead of dropping it
                 url_filter = link is None and bool(urls)
                 if url_filter:
-                    link = urls[-1]
+                    link = urls[-1].rstrip(sep)
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
                 # the structured form only has name, section, subsection and
