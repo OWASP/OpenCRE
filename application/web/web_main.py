@@ -33,7 +33,6 @@ from application.utils import spreadsheet as sheet_utils
 from application.utils import mdutils, redirectors, gap_analysis
 from application.web.openapi_registry import openapi_documented
 from enum import Enum
-from flask import json as flask_json
 from flask import (
     Blueprint,
     abort,
@@ -525,29 +524,15 @@ def fetch_job() -> Any:
     logger.debug("and has finished")
 
     if res.latest_result().type == result.Type.SUCCESSFUL:
+        # GA jobs run cre_main.run_gap_pair_job, which returns the stored GA
+        # object ({"result": {...}}), not a (standards, ...) tuple.
         ga_result = result.return_value
         logger.debug("and has results")
 
-        if len(ga_result) > 1:
-            standards = ga_result[0]
-            standards_hash = gap_analysis.make_resources_key(standards)
-
-            if conn.exists(standards_hash):
-                logger.debug("and hash is already in cache")
-                # ga = conn.get(standards_hash)
-                database = db.Node_collection()
-                ga = database.get_gap_analysis_result(standards_hash)
-                if ga:
-                    # logger.__delattr__("and results in cache")
-                    ga = flask_json.loads(ga)
-                    if ga.get("result"):
-                        return jsonify(ga)
-                    else:
-                        logger.error(
-                            "Finished job does not have a result object, this is a bug!"
-                        )
-                        abort(500, "this is a bug, please raise a ticket")
-        return jsonify({"status": res.get_status()})
+        if isinstance(ga_result, dict) and "result" in ga_result:
+            return jsonify({"result": ga_result.get("result")})
+        logger.error("Finished job does not have a result object, this is a bug!")
+        abort(500, "this is a bug, please raise a ticket")
     elif res.latest_result().type == result.Type.FAILED:
         logger.error(res.latest_result().exc_string)
         abort(500)
