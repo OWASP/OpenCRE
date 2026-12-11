@@ -2775,8 +2775,12 @@ class Node_collection:
                 sep = ":" if ":" in txt else " "
                 # a url in the text has its own ":" so take it out before
                 # splitting, and ignore empty pieces (they are padded back below)
+                urls = re.findall(r"https?://\S+", txt)
                 no_urls = re.sub(r"https?://\S+", "", txt)
                 args = [a for a in no_urls.split(sep) if a]
+                # keep a trailing url as a filter instead of dropping it
+                if link is None and urls:
+                    link = urls[-1]
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
                 # the structured form only has name, section, subsection and
