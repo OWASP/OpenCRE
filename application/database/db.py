@@ -2784,6 +2784,10 @@ class Node_collection:
                 # permutations (their number grows roughly as n^4)
                 s = set(permutations(args, 4)) if len(args) <= 4 else set()
                 for combo in s:
+                    # all pieces can be empty when the text is only a url
+                    # (or empty pieces), and get_nodes raises on that
+                    if not any(combo):
+                        continue
                     nodes = self.get_nodes(
                         name=combo[0],
                         section=combo[1],
