@@ -2772,11 +2772,28 @@ class Node_collection:
             txt = match.group("val")
             results: List[cre_defs.Document] = []
             if txt:
-                args = txt.split(":") if ":" in txt else txt.split(" ")
+                sep = ":" if ":" in txt else " "
+                # a url in the text has its own ":" so take it out before
+                # splitting, and ignore empty pieces (they are padded back below)
+                urls = re.findall(r"https?://\S+", txt)
+                no_urls = re.sub(r"https?://\S+", "", txt)
+                args = [a for a in no_urls.split(sep) if a]
+                # keep a trailing url as a filter instead of dropping it
+                url_filter = link is None and bool(urls)
+                if url_filter:
+                    link = urls[-1].rstrip(sep)
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
-                s = set([p for p in permutations(args, 4)])
+                # the structured form only has name, section, subsection and
+                # sectionID, more pieces than that is plain text so skip the
+                # permutations (their number grows roughly as n^4)
+                s = set(permutations(args, 4)) if len(args) <= 4 else set()
                 for combo in s:
+                    # all pieces can be empty when the text is only a url
+                    # (or empty pieces), and get_nodes raises on that unless
+                    # the query itself carried a hyperlink to filter on
+                    if not any(combo) and (link is None or url_filter):
+                        continue
                     nodes = self.get_nodes(
                         name=combo[0],
                         section=combo[1],

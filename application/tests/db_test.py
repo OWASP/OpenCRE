@@ -1180,6 +1180,60 @@ class TestDB(unittest.TestCase):
             res = self.collection.text_search(k)
             self.assertCountEqual(res, val)
 
+    def test_text_search_structured_query_with_many_pieces_is_bounded(self) -> None:
+        """A 'Standard:' query with more than 4 pieces should not run one
+        get_nodes query per permutation of the pieces."""
+        collection = db.Node_collection()
+        collection.add_node(
+            defs.Standard(
+                name="Bar",
+                section="blah",
+                sectionID="1",
+                hyperlink="https://example.com",
+            )
+        )
+
+        with patch.object(
+            db.Node_collection, "get_nodes", wraps=collection.get_nodes
+        ) as spy:
+            collection.text_search("Standard:" + ":".join(f"a{i}" for i in range(15)))
+        # fuzzy search runs a handful of queries, the 15 pieces must not
+        # add 15*14*13*12 permutation queries on top
+        self.assertLess(spy.call_count, 100)
+
+        # up to 4 pieces still work as before
+        found = collection.text_search("Standard:Bar:blah")
+        self.assertEqual([n.name for n in found], ["Bar"])
+
+        # empty pieces and a trailing hyperlink must not push a short query
+        # over the limit
+        for query in [
+            "Standard:Bar:blah::1:",
+            "Standard:Bar:blah:1::https://example.com",
+        ]:
+            found = collection.text_search(query)
+            self.assertEqual([n.name for n in found], ["Bar"], query)
+
+    def test_text_search_query_with_only_a_hyperlink_does_not_raise(self) -> None:
+        """A structured query whose pieces are all empty, such as one that
+        only carries a hyperlink, must return no results instead of raising
+        from get_nodes with no values to filter on."""
+        collection = db.Node_collection()
+        collection.add_node(
+            defs.Standard(
+                name="Bar",
+                section="blah",
+                sectionID="1",
+                hyperlink="https://example.com",
+            )
+        )
+
+        for query in [
+            "Standard::https://example.com",
+            "Standard::",
+        ]:
+            self.assertEqual(collection.text_search(query), [], query)
+
     def test_text_search_expands_xxe_aliases(self) -> None:
         xxe_cre = defs.CRE(
             id="764-507",
