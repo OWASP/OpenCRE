@@ -2779,7 +2779,8 @@ class Node_collection:
                 no_urls = re.sub(r"https?://\S+", "", txt)
                 args = [a for a in no_urls.split(sep) if a]
                 # keep a trailing url as a filter instead of dropping it
-                if link is None and urls:
+                url_filter = link is None and bool(urls)
+                if url_filter:
                     link = urls[-1]
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
@@ -2789,8 +2790,9 @@ class Node_collection:
                 s = set(permutations(args, 4)) if len(args) <= 4 else set()
                 for combo in s:
                     # all pieces can be empty when the text is only a url
-                    # (or empty pieces), and get_nodes raises on that
-                    if not any(combo):
+                    # (or empty pieces), and get_nodes raises on that unless
+                    # the query itself carried a hyperlink to filter on
+                    if not any(combo) and (link is None or url_filter):
                         continue
                     nodes = self.get_nodes(
                         name=combo[0],
