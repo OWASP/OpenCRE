@@ -390,9 +390,10 @@ def report_calibration(
     conf_cal = [scaler.confidence(s) for s in logit_sets]
     ece_raw = expected_calibration_error(conf_raw, labels)
     ece_cal = expected_calibration_error(conf_cal, labels)
-    # The gate counts against every eligible row in the selection. Rows that
-    # never reached the fit (no audit, empty shortlist) shrink the denominator
-    # silently otherwise, and a hollowed-out set can still print PASS (#1166).
+    # The gate counts against every eligible positive and hard-negative row in
+    # the selection (the slices C.3 fits on). Rows that never reached the fit
+    # (no audit, empty shortlist) shrink the denominator silently otherwise,
+    # and a hollowed-out set can still print PASS (#1166).
     coverage_ok = used == eligible
     ece_ok = ece_cal < 0.10
     gate_ok = ece_ok and coverage_ok

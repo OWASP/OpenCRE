@@ -45,8 +45,9 @@ report.
 
 **C.3 is the only *additional* gate a live run adds.** A failed or skipped ECE
 gate returns non-zero, and so does a run where eligible rows never reached the
-fit, so a live run cannot pass without calibration having actually run over the
-whole selection. C.4 stays informational. The hermetic gates still apply on top:
+fit, so a live run cannot pass without calibration having actually run over
+every eligible positive and hard-negative row in the selection. C.4 stays
+informational. The hermetic gates still apply on top:
 a failed C.0.5 explicit slice, or a C.0 boundary that rejects the whole dataset,
 fails the run in either mode (§5).
 
