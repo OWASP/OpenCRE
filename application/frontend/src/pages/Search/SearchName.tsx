@@ -31,7 +31,9 @@ export const SearchName = () => {
       .catch(function (axiosError) {
         // TODO: backend errors if no matches, should return
         //       proper error instead.
-        if (axiosError.response.status === 404) {
+        if (!axiosError.response) {
+          setError('Could not reach the server. Check your connection and try again.');
+        } else if (axiosError.response.status === 404) {
           setError('No results match your search term');
         } else {
           setError(axiosError.response);
