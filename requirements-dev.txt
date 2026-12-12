@@ -15,9 +15,9 @@ langgraph>=0.2.0
 langchain-core>=0.3.0
 # RAG/OIE parity Phases 4–6 (optional at runtime; never on Heroku slug)
 cohere>=5.0.0
-langfuse>=2.0.0
-ragas>=0.2.0
-deepeval>=1.0.0
+# langfuse, ragas and deepeval live in requirements-eval.txt: ragas pulls in
+# scikit-network, which has no Python 3.14 wheel and needs a C++ compiler there.
+# Install them with: pip install -r requirements-eval.txt
 opentelemetry-sdk>=1.20.0
 opentelemetry-exporter-otlp>=1.20.0
 
