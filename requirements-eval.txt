@@ -1,0 +1,23 @@
+# RAG/OIE parity evaluation extras.
+#
+# Every package here is imported behind a try/except in
+# application/utils/rag_parity/ — the product runs without them:
+#
+#   phase6_observability.py:29  → langfuse
+#   phase6_eval.py:59           → ragas   (bridge falls back to neighbourhood_hit@k)
+#   phase6_eval.py:76           → deepeval
+#
+# They are kept out of requirements-dev.txt because `ragas` depends on
+# `scikit-network`, which has no wheel for Python 3.14 (wheels stop at 3.13).
+# On 3.14 pip builds the sdist, which needs a C++ compiler; with these in
+# requirements-dev.txt, `pip install -r requirements-dev.txt` aborts there
+# before pytest is installed. On 3.10–3.13 the wheel installs and nothing
+# breaks.
+#
+# Install when you are actually working on the parity phases:
+#   pip install -r requirements-eval.txt
+-r requirements-dev.txt
+
+langfuse>=2.0.0
+ragas>=0.2.0
+deepeval>=1.0.0
