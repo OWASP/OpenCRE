@@ -310,18 +310,254 @@ def judge_enabled() -> bool:
     )
 
 
+# --- batched judge -------------------------------------------------------------------
+# judge_shortlist() makes one LLM call per section. Batching the sections follows the
+# same shape as noise_filter.llm_classifier.classify_batch and divides the call count
+# by the batch size.
+
+DEFAULT_JUDGE_BATCH_SIZE = 8
+
+
+def judge_batch_size() -> int:
+    """``CRE_LIBRARIAN_SHORTLIST_JUDGE_BATCH_SIZE`` (default 8). ``1`` disables batching."""
+    raw = (os.environ.get("CRE_LIBRARIAN_SHORTLIST_JUDGE_BATCH_SIZE") or "").strip()
+    if not raw:
+        return DEFAULT_JUDGE_BATCH_SIZE
+    try:
+        n = int(raw)
+    except (TypeError, ValueError):
+        return DEFAULT_JUDGE_BATCH_SIZE
+    return max(1, n)
+
+
+def build_judge_batch_prompt(
+    items: Sequence[tuple],
+    *,
+    max_picks: int = 3,
+) -> tuple:
+    """Return ``(system, user)`` asking for one verdict per section.
+
+    ``items`` is a sequence of ``(index, query_text, candidates)``. The response is a
+    JSON object keyed by the caller's index, so a short or reordered answer can be
+    matched back per section instead of shifting every verdict by one.
+    """
+    n = max(1, int(max_picks))
+    payload = []
+    for idx, query_text, candidates in items:
+        rows = []
+        for c in candidates:
+            cid = str(c.get("cre_id") or "").strip()
+            if not cid:
+                continue
+            rows.append(
+                {
+                    "cre_id": cid,
+                    "name": str(c.get("name") or c.get("cre_name") or "").strip(),
+                }
+            )
+        payload.append(
+            {
+                "section": str(idx),
+                "focus": (query_text or "").strip(),
+                "candidates": rows,
+            }
+        )
+
+    system = (
+        "You are a grounded CRE shortlist judge for OpenCRE. "
+        "You are given several standards sections, each with its own fixed candidate list. "
+        f"For EACH section pick the 1–{n} best matching cre_id values, drawn only from that "
+        "section's candidate list. Return ONLY a JSON object mapping the section key to an "
+        'array of cre_id strings, e.g. {"0": ["123-456"], "1": ["789-012", "345-678"]}. '
+        "Do not invent ids. Do not return names, objects, or commentary. "
+        "Return a key for every section given."
+    )
+    user = (
+        "Sections:\n"
+        f"{json.dumps(payload, ensure_ascii=False)}\n\n"
+        "Respond with the JSON object described in the system prompt."
+    )
+    return system, user
+
+
+def parse_judge_batch_json(
+    raw: str,
+    per_section_allowlists: Mapping[str, Sequence[str]],
+    *,
+    max_picks: int = 3,
+) -> Dict[str, List[str]]:
+    """Parse a batched verdict into ``{section_key: [cre_id, ...]}``.
+
+    Missing or malformed sections are simply absent from the result; the caller keeps
+    the existing rank for those, exactly like a failed single call.
+    """
+    cap = max(1, int(max_picks))
+    out: Dict[str, List[str]] = {}
+    try:
+        data = json.loads(_strip_fences(raw))
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return out
+    if not isinstance(data, dict):
+        # Tolerate a bare list only when there is exactly one section.
+        if isinstance(data, list) and len(per_section_allowlists) == 1:
+            only = next(iter(per_section_allowlists))
+            allowed = {str(a) for a in per_section_allowlists[only] if a}
+            picks = [str(x).strip() for x in data if x is not None]
+            out[only] = [p for p in picks if p in allowed][:cap]
+        return out
+
+    for key, picks in data.items():
+        skey = str(key).strip()
+        allowlist = per_section_allowlists.get(skey)
+        if allowlist is None:
+            continue
+        allowed = {str(a) for a in allowlist if a}
+        if not allowed:
+            continue
+        if isinstance(picks, dict):
+            for k in ("cre_ids", "ids", "chosen", "picks"):
+                if isinstance(picks.get(k), list):
+                    picks = picks[k]
+                    break
+            else:
+                continue
+        if not isinstance(picks, list):
+            continue
+        seen: set = set()
+        chosen: List[str] = []
+        for item in picks:
+            cid = str(item).strip() if item is not None else ""
+            if not cid or cid in seen or cid not in allowed:
+                continue
+            seen.add(cid)
+            chosen.append(cid)
+            if len(chosen) >= cap:
+                break
+        if chosen:
+            out[skey] = chosen
+    return out
+
+
+def judge_shortlist_batch(
+    requests: Sequence[tuple],
+    llm_fn: Optional[LlmFn] = None,
+    *,
+    cache: Optional["ShortlistJudgeCache"] = None,
+    top_n: int = DEFAULT_TOP_N,
+    max_picks: Optional[int] = None,
+    batch_size: Optional[int] = None,
+) -> List[List[str]]:
+    """Judge many sections with one LLM call per ``batch_size`` sections.
+
+    ``requests`` is a sequence of ``(query_text, candidates)``. Returns one verdict list
+    per request, **in input order**, so callers can zip it against their own loop. A
+    request with no candidates, an empty focus, or a section the model skipped gets
+    ``[]`` — the same fail-open contract as :func:`judge_shortlist`.
+    """
+    cap = judge_max_picks() if max_picks is None else max(1, min(5, int(max_picks)))
+    n_batch = judge_batch_size() if batch_size is None else max(1, int(batch_size))
+
+    results: List[List[str]] = [[] for _ in requests]
+    pending: List[tuple] = []  # (position, key, query, rows)
+
+    # 1. Serve cache hits, collect misses.
+    for pos, (query_text, candidates) in enumerate(requests):
+        rows = [
+            {
+                "cre_id": str(c.get("cre_id") or "").strip(),
+                "name": str(c.get("name") or c.get("cre_name") or ""),
+            }
+            for c in list(candidates)[:top_n]
+            if str(c.get("cre_id") or "").strip()
+        ]
+        if not rows or not (query_text or "").strip():
+            continue
+        allowlist = [r["cre_id"] for r in rows]
+        key = cache_key(query_text, allowlist, max_picks=cap)
+        if cache is not None:
+            hit = cache.get(key)
+            if hit is not None:
+                allowed = set(allowlist)
+                results[pos] = [cid for cid in hit if cid in allowed][:cap]
+                continue
+        pending.append((pos, key, query_text, rows))
+
+    if not pending:
+        return results
+
+    fn = llm_fn
+    if fn is None:
+        try:
+            fn = default_litellm_fn()
+        except Exception:  # noqa: BLE001
+            logger.warning(
+                "shortlist judge batch: cannot build default LLM", exc_info=True
+            )
+            return results
+
+    # 2. Group misses into batches, keyed by position for a stable mapping.
+    for start in range(0, len(pending), n_batch):
+        chunk = pending[start : start + n_batch]
+        if len(chunk) == 1:
+            # A lone section costs the same either way — reuse the single-call path so
+            # its prompt and parsing stay byte-identical to judge_shortlist().
+            pos, key, query_text, rows = chunk[0]
+            system, user = build_judge_prompt(query_text, rows, max_picks=cap)
+            try:
+                chosen = parse_judge_json(
+                    fn(system, user), [r["cre_id"] for r in rows], max_picks=cap
+                )
+            except Exception:  # noqa: BLE001
+                logger.warning(
+                    "shortlist judge LLM failed; keeping existing rank", exc_info=True
+                )
+                continue
+            results[pos] = chosen
+            if cache is not None and chosen:
+                cache.put(key, chosen)
+            continue
+
+        items = [(str(pos), query_text, rows) for pos, _key, query_text, rows in chunk]
+        allowlists = {
+            str(pos): [r["cre_id"] for r in rows] for pos, _key, _q, rows in chunk
+        }
+        system, user = build_judge_batch_prompt(items, max_picks=cap)
+        try:
+            parsed = parse_judge_batch_json(fn(system, user), allowlists, max_picks=cap)
+        except Exception:  # noqa: BLE001
+            logger.warning(
+                "shortlist judge batch failed for %s sections; keeping existing rank",
+                len(chunk),
+                exc_info=True,
+            )
+            continue
+
+        for pos, key, _query_text, _rows in chunk:
+            chosen = parsed.get(str(pos)) or []
+            results[pos] = chosen
+            if cache is not None and chosen:
+                cache.put(key, chosen)
+
+    return results
+
+
 __all__ = [
     "DEFAULT_CACHE_DIR",
+    "DEFAULT_JUDGE_BATCH_SIZE",
     "DEFAULT_TOP_N",
     "LlmFn",
     "ShortlistJudgeCache",
+    "build_judge_batch_prompt",
     "build_judge_prompt",
     "cache_key",
     "candidates_from_audit",
     "default_cache_dir",
     "default_litellm_fn",
+    "judge_batch_size",
     "judge_enabled",
     "judge_max_picks",
     "judge_shortlist",
+    "judge_shortlist_batch",
+    "parse_judge_batch_json",
     "parse_judge_json",
 ]
