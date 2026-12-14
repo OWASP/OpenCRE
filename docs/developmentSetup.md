@@ -45,6 +45,8 @@ The above will install
 - [sqlite3](https://www.sqlite.org/index.html), a file based database used for development
 - [make](https://makefiletutorial.com/) a build and execution automation tool
 
+Homebrew installs GNU Make as `gmake`. The `make` that ships with macOS is version 3.81, which ignores `.ONESHELL`, so run `gmake e2e` instead of `make e2e`.
+
 ### Language setup
 
 ### Linux
