@@ -173,9 +173,9 @@ clean:
 	find . -type f -name '*.orig' -delete
 
 migrate-upgrade:
-	[ -d "./venv" ] && . ./venv/bin/activate &&\
-	export FLASK_APP="$(CURDIR)/cre.py" 
-	flask db upgrade  
+	if [ -d "./venv" ]; then . ./venv/bin/activate; fi &&\
+	export FLASK_APP="$(CURDIR)/cre.py" &&\
+	flask db upgrade
 
 alembic-guardrail:
 	[ -d "./venv" ] && . ./venv/bin/activate &&\
@@ -198,8 +198,8 @@ openapi-guardrail:
 	python scripts/check_openapi_guardrail.py
 
 migrate-downgrade:
-	[ -d "./venv" ] && . ./venv/bin/activate &&\
-	export FLASK_APP="$(CURDIR)/cre.py"
+	if [ -d "./venv" ]; then . ./venv/bin/activate; fi &&\
+	export FLASK_APP="$(CURDIR)/cre.py" &&\
 	flask db downgrade
 
 import-projects:
