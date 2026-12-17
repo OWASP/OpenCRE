@@ -17,6 +17,7 @@ from application.utils.librarian.shortlist_judge import (
     DEFAULT_JUDGE_BATCH_SIZE,
     ShortlistJudgeCache,
     build_judge_batch_prompt,
+    cache_key,
     judge_batch_size,
     judge_shortlist_batch,
     parse_judge_batch_json,
@@ -191,6 +192,60 @@ class JudgeShortlistBatchTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(after_first, 2)
         self.assertEqual(calls["n"], after_first, "second pass must be served by cache")
+
+    def test_batch_keys_number_from_zero_after_a_cache_hit(self) -> None:
+        requests = [(f"focus {i}", _cands(str(i) * 3)) for i in range(4)]
+        cache = ShortlistJudgeCache()
+        cache.put(
+            cache_key(
+                requests[0][0],
+                [c["cre_id"] for c in requests[0][1]],
+                max_picks=1,
+            ),
+            ["000-0"],
+        )
+        seen_keys: list[list[str]] = []
+
+        def llm(system: str, user: str) -> str:
+            # Answer from 0 like the example in the system prompt.
+            payload = json.loads(
+                user.split("Sections:\n", 1)[1].split("\n\nRespond", 1)[0]
+            )
+            seen_keys.append([item["section"] for item in payload])
+            return json.dumps(
+                {
+                    str(i): [item["candidates"][0]["cre_id"]]
+                    for i, item in enumerate(payload)
+                }
+            )
+
+        out = judge_shortlist_batch(
+            requests, llm_fn=llm, cache=cache, batch_size=8, max_picks=1
+        )
+
+        self.assertEqual(seen_keys, [["0", "1", "2"]])
+        self.assertEqual(out, [["000-0"], ["111-0"], ["222-0"], ["333-0"]])
+
+    def test_each_batch_is_numbered_from_zero(self) -> None:
+        seen_keys: list[list[str]] = []
+
+        def llm(system: str, user: str) -> str:
+            payload = json.loads(
+                user.split("Sections:\n", 1)[1].split("\n\nRespond", 1)[0]
+            )
+            seen_keys.append([item["section"] for item in payload])
+            return json.dumps(
+                {
+                    str(i): [item["candidates"][0]["cre_id"]]
+                    for i, item in enumerate(payload)
+                }
+            )
+
+        requests = [(f"focus {i}", _cands(f"s{i}")) for i in range(4)]
+        out = judge_shortlist_batch(requests, llm_fn=llm, batch_size=2, max_picks=1)
+
+        self.assertEqual(seen_keys, [["0", "1"], ["0", "1"]])
+        self.assertEqual(out, [[f"s{i}-0"] for i in range(4)])
 
     def test_lone_section_uses_single_call_path(self) -> None:
         seen: list[str] = []

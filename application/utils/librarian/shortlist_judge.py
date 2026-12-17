@@ -337,9 +337,10 @@ def build_judge_batch_prompt(
 ) -> tuple:
     """Return ``(system, user)`` asking for one verdict per section.
 
-    ``items`` is a sequence of ``(index, query_text, candidates)``. The response is a
-    JSON object keyed by the caller's index, so a short or reordered answer can be
-    matched back per section instead of shifting every verdict by one.
+    ``items`` is a sequence of ``(index, query_text, candidates)``. Give the
+    indices as ``"0".."n-1"`` for this batch: the response is a JSON object keyed
+    by those indices, so a short or reordered answer can be matched back per
+    section instead of shifting every verdict by one.
     """
     n = max(1, int(max_picks))
     payload = []
@@ -517,9 +518,16 @@ def judge_shortlist_batch(
                 cache.put(key, chosen)
             continue
 
-        items = [(str(pos), query_text, rows) for pos, _key, query_text, rows in chunk]
+        # Number the sections 0..len(chunk)-1 within each batch: the model answers
+        # from 0 like the system-prompt example, so absolute input positions would
+        # leave later batches unmapped (and on a cache hit the first batch too).
+        items = [
+            (str(i), query_text, rows)
+            for i, (_pos, _key, query_text, rows) in enumerate(chunk)
+        ]
         allowlists = {
-            str(pos): [r["cre_id"] for r in rows] for pos, _key, _q, rows in chunk
+            str(i): [r["cre_id"] for r in rows]
+            for i, (_pos, _key, _q, rows) in enumerate(chunk)
         }
         system, user = build_judge_batch_prompt(items, max_picks=cap)
         try:
@@ -532,8 +540,8 @@ def judge_shortlist_batch(
             )
             continue
 
-        for pos, key, _query_text, _rows in chunk:
-            chosen = parsed.get(str(pos)) or []
+        for i, (pos, key, _query_text, _rows) in enumerate(chunk):
+            chosen = parsed.get(str(i)) or []
             results[pos] = chosen
             if cache is not None and chosen:
                 cache.put(key, chosen)
