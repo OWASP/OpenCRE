@@ -38,6 +38,26 @@ class CRE_Graph:
         if not len(graph.edges):
             self.__load_cre_graph(graph_data)
 
+    def __same_kind_edges(self, graph: nx.DiGraph, ltype: str) -> nx.DiGraph:
+        """
+        Only links of the same kind can form a cycle. Contains links make the
+        parent/child tree; Related links are stored in whichever direction was
+        imported first, so a Related link must not count as a step in the tree.
+        """
+        same_kind = nx.DiGraph()
+        same_kind.add_edges_from(
+            (u, v)
+            for u, v, data in graph.edges(data=True)
+            if data.get("ltype") == ltype
+        )
+        return same_kind
+
+    def __kind_of(self, link_to: defs.Link) -> str:
+        # PartOf is stored as a reversed Contains edge, see __add_graph_edge
+        if link_to.ltype == defs.LinkTypes.PartOf:
+            return defs.LinkTypes.Contains.value
+        return str(link_to.ltype.value)
+
     def introduces_cycle(self, doc_from: defs.Document, link_to: defs.Link):
         try:
             ex = self.has_cycle()
@@ -59,16 +79,22 @@ class CRE_Graph:
             doc_from=doc_from, link_to=link_to, graph=new_graph
         )
         try:
-            return nx.find_cycle(new_graph)
+            return nx.find_cycle(
+                self.__same_kind_edges(new_graph, self.__kind_of(link_to))
+            )
         except nx.exception.NetworkXNoCycle:
             return None
 
     def has_cycle(self):
-        try:
-            ex = nx.find_cycle(self.__graph, orientation="original")
-            return ex
-        except nx.exception.NetworkXNoCycle:
-            return None
+        for ltype in (defs.LinkTypes.Contains.value, defs.LinkTypes.Related.value):
+            try:
+                return nx.find_cycle(
+                    self.__same_kind_edges(self.__graph, ltype),
+                    orientation="original",
+                )
+            except nx.exception.NetworkXNoCycle:
+                continue
+        return None
 
     def get_hierarchy(self, rootIDs: List[str], creID: str):
 
