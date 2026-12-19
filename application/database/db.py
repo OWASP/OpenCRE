@@ -2749,9 +2749,9 @@ class Node_collection:
         cre_name_search = r"CRE(:| )(?P<name>\w+)"
         types = "|".join([v.value for v in cre_defs.Credoctypes])
         node_search = (
-            r"(Node|(?P<ntype>"
-            + types
-            + "))?((:| )?(?P<link>https?://\S+))?((:| )(?P<val>.+$))?"
+            r"^(?:(?P<prefix>Node|(?P<ntype>" + types + r"))(?::| )\s*)?"
+            r"(?:(?P<link>https?://\S+)(?::| )?)?"
+            r"(?P<val>.+)?$"
         )
         match = re.search(cre_id_search, text, re.IGNORECASE)
         if match:
@@ -2771,7 +2771,7 @@ class Node_collection:
             ntype = match.group("ntype")
             txt = match.group("val")
             results: List[cre_defs.Document] = []
-            if txt:
+            if (match.group("prefix") or link) and txt:
                 args = txt.split(":") if ":" in txt else txt.split(" ")
                 if len(args) < 4:
                     args += [""] * (4 - len(args))
@@ -2787,7 +2787,7 @@ class Node_collection:
                     )
                     if nodes:
                         results.extend(nodes)
-            elif link or ntype:
+            elif link:
                 nodes = self.get_nodes(link=link, ntype=ntype)
                 if nodes:
                     results.extend(nodes)

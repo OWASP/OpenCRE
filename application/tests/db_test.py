@@ -1180,6 +1180,30 @@ class TestDB(unittest.TestCase):
             res = self.collection.text_search(k)
             self.assertCountEqual(res, val)
 
+    def test_text_search_type_words_are_free_text(self) -> None:
+        collection = db.Node_collection()
+        standard = defs.Standard(
+            name="codeSearchStandard",
+            section="credentials",
+            subsection="toolkit",
+            hyperlink="https://example.com/code-search",
+        )
+        collection.add_node(standard)
+        collection.session.commit()
+        for query in (
+            "code",
+            "tool",
+            "standard",
+            "cre",
+            "credentials",
+            "toolkit",
+        ):
+            res = collection.text_search(query)
+            self.assertIn(standard.name, [doc.name for doc in (res or [])], query)
+        for query in ("Code:", "Standard:", "standardization"):
+            res = collection.text_search(query)
+            self.assertEqual([], [doc.name for doc in (res or [])], query)
+
     def test_text_search_expands_xxe_aliases(self) -> None:
         xxe_cre = defs.CRE(
             id="764-507",
