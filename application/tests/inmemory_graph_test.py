@@ -158,3 +158,42 @@ class TestCreDefs(unittest.TestCase):
                 defs.Link(document=node1, ltype=defs.LinkTypes.AutomaticallyLinkedTo),
             )
         )
+
+    def test_related_links_do_not_block_contains_links(self) -> None:
+        # Graph from the upstream sync report: Contains links form the hierarchy,
+        # while Related links were stored in one direction and must not be
+        # mistaken for hierarchy edges when checking for cycles.
+        cre1 = defs.CRE(name="c1", id="473-177")
+        cre2 = defs.CRE(name="c2", id="307-507")
+        cre3 = defs.CRE(name="c3", id="613-285")
+        cre4 = defs.CRE(name="c4", id="613-286")
+        cre5 = defs.CRE(name="c5", id="053-751")
+
+        g = CRE_Graph()
+        g.with_graph(graph=nx.DiGraph(), graph_data=[])
+        for cre in (cre1, cre2, cre3, cre4, cre5):
+            g.add_cre(cre)
+
+        g.add_link(cre1, defs.Link(document=cre2, ltype=defs.LinkTypes.Contains))
+        g.add_link(cre2, defs.Link(document=cre3, ltype=defs.LinkTypes.Related))
+        g.add_link(cre3, defs.Link(document=cre4, ltype=defs.LinkTypes.Contains))
+        g.add_link(cre5, defs.Link(document=cre1, ltype=defs.LinkTypes.Related))
+
+        # This link closes a cycle only when Related links are counted.
+        self.assertIsNone(
+            g.introduces_cycle(
+                cre4, defs.Link(document=cre5, ltype=defs.LinkTypes.Contains)
+            )
+        )
+        g.add_link(cre4, defs.Link(document=cre5, ltype=defs.LinkTypes.Contains))
+        self.assertEqual(
+            g.get_raw_graph().get_edge_data("CRE: 613-286", "CRE: 053-751"),
+            {"ltype": defs.LinkTypes.Contains.value},
+        )
+
+        # Real Contains cycles are still detected.
+        self.assertTrue(
+            g.introduces_cycle(
+                cre5, defs.Link(document=cre3, ltype=defs.LinkTypes.Contains)
+            )
+        )
