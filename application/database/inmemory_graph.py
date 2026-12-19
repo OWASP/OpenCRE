@@ -4,7 +4,7 @@ logger = get_logger(__name__)
 
 import sys
 import networkx as nx
-from typing import List, Tuple
+from typing import List, Optional, Tuple, cast
 from application.defs import cre_defs as defs
 
 
@@ -38,7 +38,24 @@ class CRE_Graph:
         if not len(graph.edges):
             self.__load_cre_graph(graph_data)
 
-    def introduces_cycle(self, doc_from: defs.Document, link_to: defs.Link):
+    def __hierarchy_graph(self) -> nx.DiGraph:
+        """Return the graph restricted to Contains edges.
+
+        Only Contains links form the CRE parent/child hierarchy. Related and
+        LinkedTo links are kept in the full graph for navigation, but they must
+        not take part in cycle detection: their stored direction depends on
+        import order and would otherwise reject valid Contains links.
+        """
+        hierarchy = nx.DiGraph()
+        hierarchy.add_nodes_from(self.__graph.nodes(data=True))
+        for doc_from, doc_to, data in self.__graph.edges(data=True):
+            if data.get("ltype") == defs.LinkTypes.Contains.value:
+                hierarchy.add_edge(doc_from, doc_to, **data)
+        return hierarchy
+
+    def introduces_cycle(
+        self, doc_from: defs.Document, link_to: defs.Link
+    ) -> Optional[List[Tuple[str, str]]]:
         try:
             ex = self.has_cycle()
             if ex:
@@ -50,22 +67,30 @@ class CRE_Graph:
         except nx.exception.NetworkXNoCycle:
             pass  # happy path, we don't want cycles
 
+        # Only Contains links form the hierarchy, so only they can introduce
+        # a hierarchy cycle. Related/LinkedTo links never create a cycle here.
+        if link_to.ltype not in (defs.LinkTypes.Contains, defs.LinkTypes.PartOf):
+            return None
+
         # TODO: when this becomes too slow (e.g. when we are importing 1000s of CREs at once)
         # we can instead add the edge find the cycle and then remove the edge
-        new_graph = self.__graph.copy()
+        new_graph = self.__hierarchy_graph()
 
         # this needs our special add_edge but with the copied graph
         new_graph = self.__add_graph_edge(
             doc_from=doc_from, link_to=link_to, graph=new_graph
         )
         try:
-            return nx.find_cycle(new_graph)
+            return cast(List[Tuple[str, str]], nx.find_cycle(new_graph))
         except nx.exception.NetworkXNoCycle:
             return None
 
-    def has_cycle(self):
+    def has_cycle(self) -> Optional[List[Tuple[str, str, str]]]:
         try:
-            ex = nx.find_cycle(self.__graph, orientation="original")
+            ex = cast(
+                List[Tuple[str, str, str]],
+                nx.find_cycle(self.__hierarchy_graph(), orientation="original"),
+            )
             return ex
         except nx.exception.NetworkXNoCycle:
             return None
