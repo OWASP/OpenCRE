@@ -158,3 +158,51 @@ class TestCreDefs(unittest.TestCase):
                 defs.Link(document=node1, ltype=defs.LinkTypes.AutomaticallyLinkedTo),
             )
         )
+
+    def test_related_links_do_not_block_contains_links(self) -> None:
+        # The chain from #1289: 473-177 contains 307-507, which is Related to
+        # 613-285, which contains 613-286; 053-751 is Related to 473-177.
+        # Adding 613-286 contains 053-751 only closes a loop through Related links.
+        top = defs.CRE(name="Dependency and component management", id="473-177")
+        middle = defs.CRE(name="Secure software supply chain", id="307-507")
+        parent = defs.CRE(name="Manage dependencies", id="613-285")
+        dependencies = defs.CRE(name="Dependency management", id="613-286")
+        pipeline = defs.CRE(name="Force build pipeline checks", id="053-751")
+
+        g = CRE_Graph()
+        g.with_graph(graph=nx.DiGraph(), graph_data=[])
+        for cre in (top, middle, parent, dependencies, pipeline):
+            g.add_cre(cre)
+        g.add_link(top, defs.Link(document=middle, ltype=defs.LinkTypes.Contains))
+        g.add_link(middle, defs.Link(document=parent, ltype=defs.LinkTypes.Related))
+        g.add_link(
+            parent, defs.Link(document=dependencies, ltype=defs.LinkTypes.Contains)
+        )
+        g.add_link(pipeline, defs.Link(document=top, ltype=defs.LinkTypes.Related))
+
+        link = defs.Link(document=pipeline, ltype=defs.LinkTypes.Contains)
+        self.assertIsNone(g.introduces_cycle(dependencies, link))
+        g.add_link(dependencies, link)
+        self.assertIsNone(g.has_cycle())
+
+        # a loop made only of Contains links is still refused
+        self.assertTrue(
+            g.introduces_cycle(
+                pipeline, defs.Link(document=parent, ltype=defs.LinkTypes.Contains)
+            )
+        )
+
+    def test_loop_of_related_links_is_still_refused(self) -> None:
+        cres = [defs.CRE(name=f"c{i}", id=f"111-11{i}") for i in range(3)]
+        g = CRE_Graph()
+        g.with_graph(graph=nx.DiGraph(), graph_data=[])
+        for cre in cres:
+            g.add_cre(cre)
+        g.add_link(cres[0], defs.Link(document=cres[1], ltype=defs.LinkTypes.Related))
+        g.add_link(cres[1], defs.Link(document=cres[2], ltype=defs.LinkTypes.Related))
+
+        self.assertTrue(
+            g.introduces_cycle(
+                cres[2], defs.Link(document=cres[0], ltype=defs.LinkTypes.Related)
+            )
+        )
