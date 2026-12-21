@@ -84,6 +84,11 @@ export const Standard = () => {
       setPageInUrl(1, 'replace');
       return;
     }
+    // Page 1 is the default, including when someone opens ?page=1 or ?page= directly.
+    if (page === 1 && new URLSearchParams(location.search).has('page')) {
+      setPageInUrl(1, 'replace');
+      return;
+    }
 
     let cancelled = false;
     scrollMountToTop();
@@ -112,6 +117,11 @@ export const Standard = () => {
         // missing standard. Retry page 1 before reporting that the standard is gone.
         if (axiosError.response && axiosError.response.status === 404 && page > 1) {
           setPageInUrl(1, 'replace');
+          return;
+        }
+        if (!axiosError.response) {
+          setData(null);
+          setErr('Standard could not be loaded, please try again');
           return;
         }
         if (axiosError.response && axiosError.response.status === 404) {

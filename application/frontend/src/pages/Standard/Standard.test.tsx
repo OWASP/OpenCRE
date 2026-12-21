@@ -34,7 +34,8 @@ jest.mock('../../components/DocumentNode', () => ({
   ),
 }));
 jest.mock('../../components/LoadingAndErrorIndicator', () => ({
-  LoadingAndErrorIndicator: () => null,
+  LoadingAndErrorIndicator: ({ error }: { error?: string | object | null }) =>
+    typeof error === 'string' ? <div className="load-error">{error}</div> : null,
 }));
 
 const mockedGet = axios.get as jest.Mock;
@@ -116,9 +117,29 @@ describe('Standard page URL', () => {
     const history = renderAt('/node/standard/ASVS?page=1000000000000000000000');
     expect(await screenSection()).toBe('V1');
     await waitFor(() => expect(history.location.search).toBe(''));
-    const urls = mockedGet.mock.calls.map((call) => String(call[0]));
-    expect(urls.some((url) => url.includes('1000000000000000000000'))).toBe(false);
-    expect(urls.some((url) => url.includes('page=1'))).toBe(true);
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(new URL(String(mockedGet.mock.calls[0][0])).searchParams.get('page')).toBe('1');
+  });
+
+  it('removes a page parameter that already means page 1', async () => {
+    const history = renderAt('/node/standard/ASVS?page=1');
+    expect(await screenSection()).toBe('V1');
+    await waitFor(() => expect(history.location.search).toBe(''));
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(new URL(String(mockedGet.mock.calls[0][0])).searchParams.get('page')).toBe('1');
+  });
+
+  it('shows an error instead of the previous page when the request has no response', async () => {
+    renderAt('/node/standard/ASVS');
+    expect(await screenSection()).toBe('V1');
+    mockedGet.mockImplementation(() => Promise.reject(new Error('network')));
+    fireEvent.click(document.querySelector('[data-testid="goto-page-2"]') as HTMLElement);
+    await waitFor(() =>
+      expect(document.querySelector('.load-error')?.textContent).toBe(
+        'Standard could not be loaded, please try again'
+      )
+    );
+    expect(document.querySelector('.document-node')).toBeNull();
   });
 
   it('drops a page number the newly opened standard does not have', async () => {
