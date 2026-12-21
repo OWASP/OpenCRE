@@ -67,12 +67,18 @@ describe('Standard page URL', () => {
       const id = decodeURIComponent(parsed.pathname.split('/').pop() || '');
       const requested = parsed.searchParams.get('page') || '1';
       if (id === 'NIST') {
+        if (requested !== '1') {
+          return Promise.reject({ response: { status: 404 } });
+        }
         return Promise.resolve(payload('AC-1', 1));
       }
       if (requested === '2') {
         return Promise.resolve(payload('V2', 3));
       }
-      return Promise.resolve(payload('V1', 3));
+      if (requested === '1') {
+        return Promise.resolve(payload('V1', 3));
+      }
+      return Promise.reject({ response: { status: 404 } });
     });
   });
 
@@ -104,6 +110,15 @@ describe('Standard page URL', () => {
     const history = renderAt('/node/standard/ASVS?page=99');
     expect(await screenSection()).toBe('V1');
     await waitFor(() => expect(history.location.search).toBe(''));
+  });
+
+  it('drops a page number that cannot be represented safely before fetching', async () => {
+    const history = renderAt('/node/standard/ASVS?page=1000000000000000000000');
+    expect(await screenSection()).toBe('V1');
+    await waitFor(() => expect(history.location.search).toBe(''));
+    const urls = mockedGet.mock.calls.map((call) => String(call[0]));
+    expect(urls.some((url) => url.includes('1000000000000000000000'))).toBe(false);
+    expect(urls.some((url) => url.includes('page=1'))).toBe(true);
   });
 
   it('drops a page number the newly opened standard does not have', async () => {

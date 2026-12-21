@@ -12,21 +12,34 @@ import { PaginatedResponse } from '../../types';
 import { scrollMountToTop } from '../../utils';
 import { getDocumentDisplayName } from '../../utils/document';
 
+// A positive integer that survives Number() unchanged. Values past
+// Number.MAX_SAFE_INTEGER round, and the rounded form is not the page requested.
+function positiveSafePage(raw: string): number | null {
+  if (!/^[1-9]\d*$/.test(raw)) {
+    return null;
+  }
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || String(value) !== raw) {
+    return null;
+  }
+  return value;
+}
+
 // Page 1 is the default and is not written into the URL.
 function pageFromSearch(search: string): number {
   const raw = new URLSearchParams(search).get('page');
   if (raw == null || raw === '') {
     return 1;
   }
-  if (!/^[1-9]\d*$/.test(raw)) {
-    return 1;
-  }
-  return Number(raw);
+  return positiveSafePage(raw) ?? 1;
 }
 
 function pageParamIsUsable(search: string): boolean {
   const raw = new URLSearchParams(search).get('page');
-  return raw == null || raw === '' || /^[1-9]\d*$/.test(raw);
+  if (raw == null || raw === '') {
+    return true;
+  }
+  return positiveSafePage(raw) !== null;
 }
 
 export const Standard = () => {
@@ -95,7 +108,13 @@ export const Standard = () => {
         if (cancelled) {
           return;
         }
-        if (axiosError.response.status === 404) {
+        // An existing standard with no rows on this page is the same 404 as a
+        // missing standard. Retry page 1 before reporting that the standard is gone.
+        if (axiosError.response && axiosError.response.status === 404 && page > 1) {
+          setPageInUrl(1, 'replace');
+          return;
+        }
+        if (axiosError.response && axiosError.response.status === 404) {
           setErr('Standard does not exist, please check your search parameters');
         } else {
           setErr(axiosError.response);

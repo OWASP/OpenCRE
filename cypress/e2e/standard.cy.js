@@ -28,6 +28,7 @@ describe('OpenCRE standard browse', () => {
         cy.get('.accordion').first().invoke('text').should('not.eq', firstPageText);
         cy.reload();
         cy.location('search').should('eq', '?page=2');
+        cy.get('.accordion').first().invoke('text').should('not.eq', firstPageText);
         cy.contains('.title.document-node', 'V13.2.5').should('not.exist');
       });
   });
