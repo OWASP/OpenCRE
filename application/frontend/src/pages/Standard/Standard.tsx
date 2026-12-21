@@ -1,21 +1,40 @@
 import './standard.scss';
 
 import axios from 'axios';
-import React, { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useHistory, useLocation, useParams } from 'react-router-dom';
 import { Pagination } from 'semantic-ui-react';
 
 import { DocumentNode } from '../../components/DocumentNode';
 import { LoadingAndErrorIndicator } from '../../components/LoadingAndErrorIndicator';
 import { useEnvironment } from '../../hooks';
-import { Document, PaginatedResponse } from '../../types';
+import { PaginatedResponse } from '../../types';
 import { scrollMountToTop } from '../../utils';
 import { getDocumentDisplayName } from '../../utils/document';
+
+// Page 1 is the default and is not written into the URL.
+function pageFromSearch(search: string): number {
+  const raw = new URLSearchParams(search).get('page');
+  if (raw == null || raw === '') {
+    return 1;
+  }
+  if (!/^[1-9]\d*$/.test(raw)) {
+    return 1;
+  }
+  return Number(raw);
+}
+
+function pageParamIsUsable(search: string): boolean {
+  const raw = new URLSearchParams(search).get('page');
+  return raw == null || raw === '' || /^[1-9]\d*$/.test(raw);
+}
 
 export const Standard = () => {
   let { type, id } = useParams<{ type: string; id: string }>();
   const { apiUrl } = useEnvironment();
-  const [page, setPage] = useState<number>(1);
+  const location = useLocation();
+  const history = useHistory();
+  const page = pageFromSearch(location.search);
   const [loading, setLoading] = useState<boolean>(false);
   const [err, setErr] = useState<string | Object | null>(null);
   const [data, setData] = useState<PaginatedResponse | null>();
@@ -24,16 +43,58 @@ export const Standard = () => {
     type = 'standard';
   }
 
+  const setPageInUrl = useCallback(
+    (nextPage: number, method: 'push' | 'replace') => {
+      const params = new URLSearchParams(location.search);
+      if (nextPage <= 1) {
+        params.delete('page');
+      } else {
+        params.set('page', String(nextPage));
+      }
+      const search = params.toString();
+      const nextSearch = search ? `?${search}` : '';
+      if (location.search === nextSearch) {
+        return;
+      }
+      const target = { pathname: location.pathname, search: nextSearch };
+      if (method === 'replace') {
+        history.replace(target);
+      } else {
+        history.push(target);
+      }
+    },
+    [history, location.pathname, location.search]
+  );
+
   useEffect(() => {
+    if (!pageParamIsUsable(location.search)) {
+      setPageInUrl(1, 'replace');
+      return;
+    }
+
+    let cancelled = false;
     scrollMountToTop();
     setLoading(true);
     axios
       .get(`${apiUrl}/${type}/${id}?page=${page}`)
       .then(function (response) {
+        if (cancelled) {
+          return;
+        }
+        const totalPages = Number(response.data?.total_pages) || 0;
+        // A page kept from a previous standard, or a hand-edited URL, must not stick
+        // when this standard does not have that many pages.
+        if (totalPages > 0 && page > totalPages) {
+          setPageInUrl(1, 'replace');
+          return;
+        }
         setErr(null);
         setData(response.data);
       })
       .catch(function (axiosError) {
+        if (cancelled) {
+          return;
+        }
         if (axiosError.response.status === 404) {
           setErr('Standard does not exist, please check your search parameters');
         } else {
@@ -41,9 +102,15 @@ export const Standard = () => {
         }
       })
       .finally(() => {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       });
-  }, [id, type, page]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [apiUrl, id, type, page, location.search, setPageInUrl]);
 
   const documents = data?.standards || [];
   return (
@@ -63,8 +130,14 @@ export const Standard = () => {
         {data && data.total_pages > 0 && (
           <div className="pagination-container">
             <Pagination
-              defaultActivePage={1}
-              onPageChange={(_, d) => setPage(d.activePage as number)}
+              activePage={page}
+              onPageChange={(_, d) => {
+                const next = Number(d.activePage);
+                if (!Number.isInteger(next) || next < 1) {
+                  return;
+                }
+                setPageInUrl(next, 'push');
+              }}
               totalPages={data.total_pages}
             />
           </div>
