@@ -1293,8 +1293,8 @@ def chat_cre() -> Any:
     try:
         response = prompt.generate_text(prompt_text)
     except Exception as e:
-        logger.exception("Chat completion failed")
         if llm_error_utils.is_rate_limit_error(e):
+            logger.warning("Chat completion rate-limited: %s", e)
             return (
                 jsonify(
                     {
@@ -1306,6 +1306,7 @@ def chat_cre() -> Any:
                 ),
                 503,
             )
+        logger.exception("Chat completion failed")
         status_code = _llm_error_status_code(e) or 500
         return (
             jsonify(

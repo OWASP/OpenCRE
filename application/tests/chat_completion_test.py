@@ -41,7 +41,10 @@ class TestChatCompletion(unittest.TestCase):
             },
             None,
         )
-        with patch("application.prompt_client.prompt_client.PromptHandler") as mock_ph:
+        with (
+            patch("application.prompt_client.prompt_client.PromptHandler") as mock_ph,
+            patch("application.web.web_main.logger") as mock_logger,
+        ):
             mock_ph.return_value.generate_text.side_effect = err
             with self.app.test_client() as client:
                 response = client.post(
@@ -53,6 +56,8 @@ class TestChatCompletion(unittest.TestCase):
         data = json.loads(response.data)
         self.assertIn("error", data)
         self.assertIn("rate-limited", data["error"])
+        mock_logger.warning.assert_called_once()
+        mock_logger.exception.assert_not_called()
 
     def test_completion_returns_provider_status_on_non_429_genai_error(self) -> None:
         os.environ["NO_LOGIN"] = "1"
