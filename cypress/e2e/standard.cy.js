@@ -24,7 +24,32 @@ describe('OpenCRE standard browse', () => {
       .invoke('text')
       .then((firstPageText) => {
         cy.get('.pagination').contains('2').click();
+        cy.location('search').should('eq', '?page=2');
         cy.get('.accordion').first().invoke('text').should('not.eq', firstPageText);
+        cy.reload();
+        cy.location('search').should('eq', '?page=2');
+        cy.get('.accordion').first().invoke('text').should('not.eq', firstPageText);
+        cy.contains('.title.document-node', 'V13.2.5').should('not.exist');
       });
+  });
+
+  it('opens the page named in the URL and drops a page the standard does not have', () => {
+    cy.visit('/node/standard/ASVS?page=2');
+    cy.location('search').should('eq', '?page=2');
+    cy.get('.accordion').should('have.length.greaterThan', 0);
+    cy.contains('.title.document-node', 'V13.2.5').should('not.exist');
+
+    cy.visit('/node/standard/ASVS');
+    cy.location('search').should('eq', '');
+    cy.contains('.title.document-node', 'V13.2.5').should('be.visible');
+
+    cy.visit('/node/standard/ASVS?page=99');
+    cy.location('search').should('eq', '');
+    cy.contains('.title.document-node', 'V13.2.5').should('be.visible');
+
+    cy.visit('/node/standard/NIST?page=2');
+    cy.contains('h4.standard-page__heading', 'NIST').should('be.visible');
+    cy.location('search').should('eq', '');
+    cy.contains('.title.document-node', 'AC-1').should('be.visible');
   });
 });
