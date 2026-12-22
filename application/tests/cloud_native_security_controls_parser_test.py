@@ -122,3 +122,38 @@ class TestCloudNativeSecurityControlsParser(unittest.TestCase):
 1,CNSWP v1.0,Access,"Secrets are injected at runtime, such as environment variables or as a file",,IA-5(7) Authenticator Management | No Embedded Unencrypted Static Authenticators,N/A,N/A
 2,CNSWP v1.0,Access,Applications and workloads are explicitly authorized to communicate with each other using mutual authentication,,IA-9 Service Identification and Authentication,N/A,N/A
 """
+    @patch.object(prompt_client.PromptHandler, "get_text_embeddings")
+    @patch.object(prompt_client.PromptHandler, "get_id_of_most_similar_cre")
+    @patch.object(prompt_client.PromptHandler, "get_id_of_most_similar_node")
+    @patch.object(requests, "get")
+    def test_parse_falls_back_to_most_similar_node_when_no_cre_matches(
+        self,
+        mock_requests,
+        mock_get_id_of_most_similar_node,
+        mock_get_id_of_most_similar_cre,
+        mock_get_text_embeddings,
+    ) -> None:
+        class fakeRequest:
+            status_code = 200
+            text = self.csv
+
+        cre = defs.CRE(id="123-123", name="CRE-123")
+        dbcre = self.collection.add_cre(cre=cre)
+        dbnode = self.collection.add_node(
+            defs.Standard(name="fakeNode", section="S1", sectionID="123-123")
+        )
+        self.collection.add_link(dbcre, dbnode, ltype=defs.LinkTypes.LinkedTo)
+
+        mock_requests.return_value = fakeRequest()
+        mock_get_text_embeddings.return_value = [0.1, 0.2]
+        mock_get_id_of_most_similar_cre.return_value = None
+        mock_get_id_of_most_similar_node.return_value = dbnode.id
+
+        parser = cloud_native_security_controls.CloudNativeSecurityControls()
+        entries = parser.parse(
+            cache=self.collection,
+            ph=prompt_client.PromptHandler(database=self.collection),
+        )
+        nodes = entries.results[parser.name]
+        self.assertEqual(len(nodes), 2)
+        self.assertEqual(nodes[0].links[0].document.id, "123-123")

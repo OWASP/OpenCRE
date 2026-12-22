@@ -72,14 +72,17 @@ class CloudNativeSecurityControls(ParserInterface):
                 )
                 standard_id = ph.get_id_of_most_similar_node(cnsc_embeddings)
                 if standard_id:
-                    dbstandard = cache.get_nodes(db_id=standard_id)
-                    logger.info(
-                        f"found an appropriate standard for Cloud Native Security Control {cnsc.section}:{cnsc.subsection}, it is: {dbstandard.name}:{dbstandard.section}"
-                    )
-                    cres = cache.find_cres_of_node(dbstandard)
-                    if cres:
-                        cre_id = cres[0].id
-            cre = cache.get_cre_by_db_id(cre_id)
+                    dbstandards = cache.get_nodes(db_id=standard_id)
+                    if dbstandards:
+                        dbstandard = dbstandards[0]
+                        dbstandard.id = standard_id
+                        logger.info(
+                            f"found an appropriate standard for Cloud Native Security Control {cnsc.section}:{cnsc.subsection}, it is: {dbstandard.name}:{dbstandard.section}"
+                        )
+                        cres = cache.find_cres_of_node(dbstandard)
+                        if cres:
+                            cre_id = cres[0].id
+            cre = cache.get_cre_by_db_id(cre_id) if cre_id else None
             if cre:
                 cnsc.add_link(
                     defs.Link(document=cre, ltype=defs.LinkTypes.AutomaticallyLinkedTo)
