@@ -85,15 +85,19 @@ class JuiceShop(ParserInterface):
                     f"could not find an appropriate CRE for Juiceshop challenge {chal.section}, findings similarities with standards instead"
                 )
                 standard_id = ph.get_id_of_most_similar_node(challenge_embeddings)
-                dbstandard = cache.get_nodes(db_id=standard_id)
-                logger.info(
-                    f"found an appropriate standard for Juiceshop challenge {chal.section}, it is: {dbstandard.section}"
-                )
-                cres = cache.find_cres_of_node(dbstandard)
-                if cres:
-                    cre_id = cres[0].id
+                if standard_id:
+                    dbstandards = cache.get_nodes(db_id=standard_id)
+                    if dbstandards:
+                        dbstandard = dbstandards[0]
+                        dbstandard.id = standard_id
+                        logger.info(
+                            f"found an appropriate standard for Juiceshop challenge {chal.section}, it is: {dbstandard.section}"
+                        )
+                        cres = cache.find_cres_of_node(dbstandard)
+                        if cres:
+                            cre_id = cres[0].id
 
-            cre = cache.get_cre_by_db_id(cre_id)
+            cre = cache.get_cre_by_db_id(cre_id) if cre_id else None
             if cre:
                 chal.add_link(
                     defs.Link(document=cre, ltype=defs.LinkTypes.AutomaticallyLinkedTo)
