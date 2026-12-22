@@ -23,6 +23,11 @@ class IncrementalPipeline:
 
     Only NEW or UPDATED validated documents are emitted downstream.
     Checkpoints are written via ``CheckpointStore`` (Postgres/SQLite).
+
+    A checkpoint records that a commit has been *fully processed*, so a caller
+    that still has work to do after ``process`` returns -- chunking and writing
+    the emitted documents, say -- must defer it with ``persist_checkpoint=False``
+    and call ``save_checkpoint`` once that work is durable.
     """
 
     def __init__(
@@ -54,7 +59,14 @@ class IncrementalPipeline:
         documents: list[Document],
         *,
         last_processed_commit: str | None = None,
+        persist_checkpoint: bool = True,
     ) -> list[Document]:
+        """Validate, dedupe, and return the documents worth sending downstream.
+
+        ``persist_checkpoint=False`` returns the emitted documents without
+        recording the commit, leaving the caller to call ``save_checkpoint``
+        after it has durably stored whatever it derives from them.
+        """
         emitted: list[Document] = []
         metrics = DeduplicationMetrics()
 
@@ -80,13 +92,19 @@ class IncrementalPipeline:
         commit_sha = last_processed_commit
         if commit_sha is None and documents:
             commit_sha = documents[-1].source.commit_sha
-        if commit_sha:
-            self._persist_checkpoint(pipeline_run_id, commit_sha)
+        if commit_sha and persist_checkpoint:
+            self.save_checkpoint(pipeline_run_id, commit_sha)
 
         self.metrics = metrics
         return emitted
 
-    def _persist_checkpoint(self, pipeline_run_id: str, commit_sha: str) -> None:
+    def save_checkpoint(self, pipeline_run_id: str, commit_sha: str) -> None:
+        """Record ``commit_sha`` as fully processed for this repository.
+
+        Public because the checkpoint has to be written *after* the caller's own
+        persistence step: the next run diffs from this commit, so recording it
+        early silently drops everything that was still in flight.
+        """
         if not commit_sha.strip():
             raise ValueError("refusing to persist empty last_processed_commit")
         repository_id = self._repository_id or f"{self._owner}/{self._repository_name}"

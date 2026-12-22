@@ -74,7 +74,7 @@ def run_harvester(
 
     repos_path = Path(repos_yaml) if repos_yaml else DEFAULT_REPOS_YAML
     repos_file = load_repo_config(repos_path)
-    validate_repositories(repos_file.repositories)
+    validate_repositories(repos_file)
 
     checkpoint_store = CheckpointStore(session=session)
     builder = DocumentBuilder()
@@ -178,11 +178,15 @@ def _harvest_repository(
         branch=repo_cfg.branch,
         repository_id=repo_cfg.id,
     )
+    # The checkpoint is deliberately not written here. It says "every chunk for
+    # this commit is in `harvest_input`", and that is only true once the write
+    # below has committed -- see `save_checkpoint` at the end of this function.
     emitted = incremental.process(
         repository=f"{repo_cfg.owner}/{repo_cfg.repo}",
         pipeline_run_id=pipeline_run_id,
         documents=documents,
         last_processed_commit=head,
+        persist_checkpoint=False,
     )
     summary.documents_emitted += len(emitted)
 
@@ -191,7 +195,15 @@ def _harvest_repository(
     for document in emitted:
         records.extend(chunk_pipeline.chunk(document))
 
-    return write_harvest_input(session, pipeline_run_id, records, dry_run=dry_run)
+    written = write_harvest_input(session, pipeline_run_id, records, dry_run=dry_run)
+
+    # Only now is `head` processed. A dry run wrote nothing, so it has no
+    # progress to record: advancing the checkpoint there would make the next
+    # real run diff HEAD..HEAD and skip the content entirely.
+    if not dry_run:
+        incremental.save_checkpoint(pipeline_run_id, head)
+
+    return written
 
 
 def _commit_timestamp(client: GitRepositoryClient, commit_sha: str) -> datetime:
