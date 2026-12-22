@@ -1,7 +1,7 @@
 import './GapAnalysis.scss';
 
 import axios from 'axios';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, Dropdown, DropdownItemProps, Icon, Popup, Table } from 'semantic-ui-react';
 
@@ -11,6 +11,8 @@ import { useEnvironment } from '../../hooks';
 import { GapAnalysisPathStart } from '../../types';
 import { getDocumentDisplayName } from '../../utils';
 import { getInternalUrl } from '../../utils/document';
+
+const GA_POLL_TIMEOUT_MS = 30_000;
 
 const GetSegmentText = (segment, segmentID) => {
   let textPart = segment.end;
@@ -127,6 +129,7 @@ export const GapAnalysis = () => {
   const [loadingGA, setLoadingGA] = useState<boolean>(false);
   const [standardsError, setStandardsError] = useState<string | null | object>(null);
   const [analysisError, setAnalysisError] = useState<string | null | object>(null);
+  const comparisonVersionRef = useRef(0);
   const { apiUrl } = useEnvironment();
 
   useEffect(() => {
@@ -149,6 +152,7 @@ export const GapAnalysis = () => {
     let isActive = true;
     let pollInFlight = false;
     let timerId: ReturnType<typeof setInterval> | undefined;
+    comparisonVersionRef.current += 1;
 
     const showResult = (result: Record<string, GapAnalysisPathStart>) => {
       setLoadingGA(false);
@@ -161,6 +165,7 @@ export const GapAnalysis = () => {
       pollInFlight = true;
       try {
         const { data } = await axios.get(`${apiUrl}/ma_job_results?id=` + jobId, {
+          timeout: GA_POLL_TIMEOUT_MS,
           headers: {
             'Cache-Control': 'no-cache',
             Pragma: 'no-cache',
@@ -213,6 +218,7 @@ export const GapAnalysis = () => {
 
     return () => {
       isActive = false;
+      comparisonVersionRef.current += 1;
       clearInterval(timerId);
     };
   }, [apiUrl, BaseStandard, CompareStandard]);
@@ -220,12 +226,14 @@ export const GapAnalysis = () => {
   const getWeakLinks = useCallback(
     async (key) => {
       if (!gapAnalysis) return;
+      const comparisonVersion = comparisonVersionRef.current;
       const result = await axios.get(
         `${apiUrl}/map_analysis_weak_links?standard=${BaseStandard}&standard=${CompareStandard}&key=${key}`
       );
+      if (comparisonVersion !== comparisonVersionRef.current) return;
       if (result.data.result) {
         setGapAnalysis((prev) => {
-          if (!prev) return prev;
+          if (!prev || comparisonVersion !== comparisonVersionRef.current) return prev;
           return {
             ...prev,
             [key]: {
@@ -236,7 +244,7 @@ export const GapAnalysis = () => {
         });
       }
     },
-    [gapAnalysis, setGapAnalysis]
+    [apiUrl, BaseStandard, CompareStandard, gapAnalysis, setGapAnalysis]
   );
 
   return (

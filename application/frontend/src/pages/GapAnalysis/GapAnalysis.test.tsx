@@ -22,13 +22,27 @@ jest.mock('axios');
 const mockGet = axios.get as jest.Mock;
 const jobResultsUrl = '/rest/v1/ma_job_results?id=job-123';
 
-const mockResultPayload = (name = 'Analysis Result') => ({
+const mockResultPayload = (name = 'Analysis Result', extra = 0) => ({
   data: {
     result: {
       resultKey: {
         start: { doctype: 'standard', name },
         paths: {},
-        extra: 0,
+        extra,
+      },
+    },
+  },
+});
+
+const mockWeakLinksPayload = () => ({
+  data: {
+    result: {
+      paths: {
+        weakLink: {
+          end: { id: 'weak-link', doctype: 'standard', name: 'Weak Link Result' },
+          score: 6,
+          path: [],
+        },
       },
     },
   },
@@ -53,6 +67,7 @@ const pollRequests = (url = jobResultsUrl) => mockGet.mock.calls.filter(([called
 describe('GapAnalysis background job polling', () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    mockGet.mockReset();
     mockGet.mockImplementation((url: string) => {
       if (url === '/rest/v1/ga_standards') {
         return Promise.resolve({ data: ['ASVS', 'CWE', 'NIST'] });
@@ -526,6 +541,163 @@ describe('GapAnalysis background job polling', () => {
       expect(consoleError).not.toHaveBeenCalled();
       expect(jest.getTimerCount()).toBe(0);
       expect(pollRequests()).toHaveLength(1);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('bounds polling requests and retries after a timeout without overlapping polls', async () => {
+    let timeoutPoll!: (reason: unknown) => void;
+    const stalledPoll = new Promise((resolve, reject) => {
+      timeoutPoll = reject;
+    });
+    const { container } = renderGapAnalysis();
+    await flushPromises();
+    mockGet.mockReturnValueOnce(stalledPoll).mockResolvedValueOnce(mockResultPayload('Timeout Recovery'));
+
+    await act(async () => {
+      jest.advanceTimersByTime(10000);
+    });
+    expect(mockGet).toHaveBeenLastCalledWith(jobResultsUrl, expect.objectContaining({ timeout: 30000 }));
+
+    await act(async () => {
+      jest.advanceTimersByTime(30000);
+    });
+    expect(pollRequests()).toHaveLength(1);
+
+    // Axios rejects when its request timeout expires; the mock does not run its adapter.
+    await act(async () => {
+      timeoutPoll({ code: 'ECONNABORTED', message: 'timeout of 30000ms exceeded' });
+    });
+    expect(container.textContent).toContain('timeout of 30000ms exceeded');
+    expect(container.querySelector('.ui.loader')).not.toBeNull();
+
+    await act(async () => {
+      jest.advanceTimersByTime(10000);
+    });
+    expect(pollRequests()).toHaveLength(2);
+    expect(container.textContent).toContain('Timeout Recovery');
+    expect(container.textContent).not.toContain('timeout of 30000ms exceeded');
+    expect(container.querySelector('.ui.loader')).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(20000);
+    });
+    expect(pollRequests()).toHaveLength(2);
+  });
+
+  it('ignores a polling timeout after a replacement comparison succeeds', async () => {
+    let timeoutPoll!: (reason: unknown) => void;
+    const stalledPoll = new Promise((resolve, reject) => {
+      timeoutPoll = reject;
+    });
+    const { container, getAllByText } = renderGapAnalysis();
+    await flushPromises();
+    mockGet.mockReturnValueOnce(stalledPoll);
+    await act(async () => {
+      jest.advanceTimersByTime(10000);
+    });
+    mockGet.mockResolvedValueOnce(mockResultPayload('Replacement Result'));
+    fireEvent.click(getAllByText('NIST')[1]);
+    await flushPromises();
+
+    await act(async () => {
+      timeoutPoll({ code: 'ECONNABORTED', message: 'Obsolete polling timeout' });
+    });
+    expect(container.textContent).toContain('Replacement Result');
+    expect(container.textContent).not.toContain('Obsolete polling timeout');
+    expect(container.querySelector('.ui.loader')).toBeNull();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it.each(['replacement', 'revisited'])(
+    'ignores obsolete weak links for a %s comparison with overlapping result keys',
+    async (selection) => {
+      let finishWeakLinks!: (result: unknown) => void;
+      const pendingWeakLinks = new Promise((resolve) => {
+        finishWeakLinks = resolve;
+      });
+      mockGet.mockImplementation((url: string) => {
+        if (url === '/rest/v1/ga_standards') {
+          return Promise.resolve({ data: ['ASVS', 'CWE', 'NIST'] });
+        }
+        if (url === '/rest/v1/map_analysis?standard=ASVS&standard=CWE') {
+          return Promise.resolve(mockResultPayload('Comparison A', 1));
+        }
+        if (url === '/rest/v1/map_analysis?standard=ASVS&standard=NIST') {
+          return Promise.resolve(mockResultPayload('Comparison B', 1));
+        }
+        if (url === '/rest/v1/map_analysis_weak_links?standard=ASVS&standard=CWE&key=resultKey') {
+          return pendingWeakLinks;
+        }
+        return Promise.reject(new Error(`Unexpected request: ${url}`));
+      });
+
+      const { container, getByText, getAllByText } = renderGapAnalysis();
+      await flushPromises();
+      fireEvent.click(getByText('Show average and weak links (1)'));
+      expect(mockGet).toHaveBeenLastCalledWith(
+        '/rest/v1/map_analysis_weak_links?standard=ASVS&standard=CWE&key=resultKey'
+      );
+      fireEvent.click(getAllByText('NIST')[1]);
+      await flushPromises();
+      expect(container.textContent).toContain('Comparison B');
+
+      if (selection === 'revisited') {
+        fireEvent.click(getAllByText('CWE')[1]);
+        await flushPromises();
+        expect(container.textContent).toContain('Comparison A');
+      }
+      await act(async () => {
+        finishWeakLinks(mockWeakLinksPayload());
+      });
+      expect(container.textContent).not.toContain('Weak Link Result');
+      expect(getByText('Show average and weak links (1)')).toBeTruthy();
+
+      // A fresh response for the current comparison must still be accepted.
+      mockGet.mockResolvedValueOnce(mockWeakLinksPayload());
+      fireEvent.click(getByText('Show average and weak links (1)'));
+      await flushPromises();
+      expect(container.textContent).toContain('Weak Link Result');
+      expect(container.textContent).not.toContain('Show average and weak links (1)');
+    }
+  );
+
+  it('merges weak links into the active comparison while preserving its existing result', async () => {
+    mockGet
+      .mockResolvedValueOnce({ data: ['ASVS', 'CWE', 'NIST'] })
+      .mockResolvedValueOnce(mockResultPayload('Active Comparison', 1));
+    const { container, getByText } = renderGapAnalysis();
+    await flushPromises();
+    mockGet.mockResolvedValueOnce(mockWeakLinksPayload());
+    fireEvent.click(getByText('Show average and weak links (1)'));
+    await flushPromises();
+
+    expect(container.textContent).toContain('Active Comparison');
+    expect(container.textContent).toContain('Weak Link Result');
+    expect(container.textContent).not.toContain('Show average and weak links (1)');
+  });
+
+  it('ignores a weak-link response after unmount', async () => {
+    let finishWeakLinks!: (result: unknown) => void;
+    const pendingWeakLinks = new Promise((resolve) => {
+      finishWeakLinks = resolve;
+    });
+    mockGet
+      .mockResolvedValueOnce({ data: ['ASVS', 'CWE', 'NIST'] })
+      .mockResolvedValueOnce(mockResultPayload('Active Comparison', 1));
+    const { unmount, getByText } = renderGapAnalysis();
+    await flushPromises();
+    mockGet.mockReturnValueOnce(pendingWeakLinks);
+    fireEvent.click(getByText('Show average and weak links (1)'));
+    unmount();
+
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await act(async () => {
+        finishWeakLinks(mockWeakLinksPayload());
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(jest.getTimerCount()).toBe(0);
     } finally {
       consoleError.mockRestore();
     }
