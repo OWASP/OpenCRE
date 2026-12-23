@@ -195,17 +195,19 @@ class RestClient:
         except requests.RequestException as exc:
             message = _send_failure_message(exc, self._base_url, self._timeout)
             raise RestClientError(_scrub(message, token)) from exc
-        # Never retain cookies across tool calls (no credential forwarding).
-        if hasattr(self._session, "cookies"):
-            try:
-                self._session.cookies.clear()
-            except (
-                Exception
-            ):  # noqa: BLE001 - injected sessions may not be requests.Session
-                logger.warning(
-                    "Failed to clear REST session cookies after tool call",
-                    exc_info=True,
-                )
+        finally:
+            # Never retain cookies across tool calls (no credential forwarding),
+            # even when the response breaks off after setting one.
+            if hasattr(self._session, "cookies"):
+                try:
+                    self._session.cookies.clear()
+                except (
+                    Exception
+                ):  # noqa: BLE001 - injected sessions may not be requests.Session
+                    logger.warning(
+                        "Failed to clear REST session cookies after tool call",
+                        exc_info=True,
+                    )
         try:
             return _parse_response(response)
         except RestResponseError as exc:

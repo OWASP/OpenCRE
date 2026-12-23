@@ -9,7 +9,9 @@ logger = get_logger(__name__)
 import json
 import os
 import socket
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict
 from unittest.mock import patch
 
@@ -426,6 +428,33 @@ class McpPublicToolsTest(unittest.TestCase):
                     str(ctx.exception),
                     f"Request to OpenCRE at {endpoint} failed (InvalidURL)",
                 )
+
+    def test_cookies_are_dropped_when_the_response_breaks_off(self) -> None:
+        """A cookie from a failed call must not go out with the next one."""
+        cookies_received = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                cookies_received.append(self.headers.get("Cookie"))
+                self.send_response(200)
+                self.send_header("Set-Cookie", "session=s3cr3t; Path=/")
+                self.send_header("Content-Length", "100")
+                self.end_headers()
+                self.wfile.write(b"[")
+
+            def log_message(self, *args: Any) -> None:
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as httpd:
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                client = RestClient(base_url=f"http://127.0.0.1:{httpd.server_port}")
+                for _ in range(2):
+                    with self.assertRaises(RestClientError):
+                        client.call_tool("list_standards", {})
+            finally:
+                httpd.shutdown()
+        self.assertEqual(cookies_received, [None, None])
 
     def test_missing_required_input_fails(self) -> None:
         client = self._rest()
