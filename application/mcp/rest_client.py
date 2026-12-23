@@ -48,10 +48,9 @@ _UNSAFE_PATH_PARAM = re.compile(r"[/?#]")
 _SLASH_ALLOWED_PATH_PARAMS: Set[str] = {"crename"}
 _UNSAFE_SLASH_ALLOWED_PATH_PARAM = re.compile(r"[?#]")
 
-# A host name (any script) or bracketed IPv6 address, with an optional port.
-_HOST_AND_PORT = re.compile(
-    r"([\w.\u0080-\U0010ffff-]+|\[[0-9a-fA-F:.]+\])(:[0-9]{1,5})?"
-)
+# A plain host name or bracketed IPv6 address, with an optional port. It is
+# strict on purpose: a rare host name that doesn't match is only hidden.
+_HOST_AND_PORT = re.compile(r"([\w.-]+|\[[0-9a-fA-F:.]+\])(:[0-9]{1,5})?")
 
 # First-path segments under /rest/v1 that are static routes, not Credoctypes.
 # Blocked so get_node cannot collide with MyOpenCRE / auth / other surfaces.

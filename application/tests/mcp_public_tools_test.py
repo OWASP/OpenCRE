@@ -395,7 +395,6 @@ class McpPublicToolsTest(unittest.TestCase):
             ("http://[::1]:5999", "http://[::1]:5999"),
             ("opencre.org", "opencre.org"),
             ("http://open_cre-web:5000/api", "http://open_cre-web:5000"),
-            ("http://उदाहरण.भारत", "http://उदाहरण.भारत"),
             # Stray whitespace, which requests accepts.
             (" http://alice:s3cr3t@127.0.0.1:5999\n", "http://127.0.0.1:5999"),
             # No scheme.
@@ -423,7 +422,9 @@ class McpPublicToolsTest(unittest.TestCase):
             ("http://alice:123456", "<redacted URL>"),
             # The "@" is percent-encoded.
             ("http://alice:s3cr3t%40127.0.0.1:5999", "<redacted URL>"),
-            # requests reads a backslash as "/".
+            # A full-width ":" and "@".
+            ("alice\uff1as3cr3t\uff20127.0.0.1:5999", "<redacted URL>"),
+            # requests ends the host at a backslash.
             ("http://127.0.0.1:5999\\s3cr3t", "http://127.0.0.1:5999"),
             ("http://127.0.0.1:5999\\alice@s3cr3t", "<redacted URL>"),
         ]
