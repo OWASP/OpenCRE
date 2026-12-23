@@ -28,6 +28,7 @@ from urllib.parse import quote, urljoin
 
 import requests
 from jsonschema import Draft7Validator
+from urllib3.exceptions import ReadTimeoutError
 from jsonschema.exceptions import ValidationError
 
 from application.defs import cre_defs as defs
@@ -46,6 +47,10 @@ _UNSAFE_PATH_PARAM = re.compile(r"[/?#]")
 # CRE names may contain "/" ("MFA/OTP"); REST serves them via a path: converter.
 _SLASH_ALLOWED_PATH_PARAMS: Set[str] = {"crename"}
 _UNSAFE_SLASH_ALLOWED_PATH_PARAM = re.compile(r"[?#]")
+
+# A plain host name or bracketed IPv6 address, with an optional port. It is
+# strict on purpose: a rare host name that doesn't match is only hidden.
+_HOST_AND_PORT = re.compile(r"([\w.-]+|\[[0-9a-fA-F:.]+\])(:[0-9]{1,5})?")
 
 # First-path segments under /rest/v1 that are static routes, not Credoctypes.
 # Blocked so get_node cannot collide with MyOpenCRE / auth / other surfaces.
@@ -189,18 +194,24 @@ class RestClient:
 
         # Credentials come from the environment only, never from arguments.
         headers, token = self._auth_headers(tool)
-        response = self._send(method, url, query_params, body, headers)
-        # Never retain cookies across tool calls (no credential forwarding).
-        if hasattr(self._session, "cookies"):
-            try:
-                self._session.cookies.clear()
-            except (
-                Exception
-            ):  # noqa: BLE001 - injected sessions may not be requests.Session
-                logger.warning(
-                    "Failed to clear REST session cookies after tool call",
-                    exc_info=True,
-                )
+        try:
+            response = self._send(method, url, query_params, body, headers)
+        except requests.RequestException as exc:
+            message = _send_failure_message(exc, self._base_url, self._timeout)
+            raise RestClientError(_scrub(message, token)) from exc
+        finally:
+            # Never retain cookies across tool calls (no credential forwarding),
+            # even when the response breaks off after setting one.
+            if hasattr(self._session, "cookies"):
+                try:
+                    self._session.cookies.clear()
+                except (
+                    Exception
+                ):  # noqa: BLE001 - injected sessions may not be requests.Session
+                    logger.warning(
+                        "Failed to clear REST session cookies after tool call",
+                        exc_info=True,
+                    )
         try:
             return _parse_response(response)
         except RestResponseError as exc:
@@ -256,6 +267,39 @@ class RestClient:
 def _scrub(text: str, token: Optional[str]) -> str:
     """Keep credentials out of anything that can reach an MCP client."""
     return text.replace(token, "<redacted>") if token else text
+
+
+def _safe_endpoint(base_url: str) -> str:
+    """Only the scheme, host and port: the rest of a base URL can hold secrets."""
+    # Work on the raw string: without a scheme, urlsplit finds no host part.
+    # Match only http(s), since "://" can also sit inside a password or query.
+    base_url = base_url.strip()
+    match = re.match(r"https?://", base_url, re.IGNORECASE)
+    scheme = match.group() if match else ""
+    before, *after = re.split(r"[/\\?#]", base_url[len(scheme) :], maxsplit=1)
+    endpoint = before.rpartition("@")[2]
+    # An "@" further on is ambiguous: it can end a password with an unencoded
+    # "/", "\", "?" or "#", or be part of the path or query. Show neither.
+    # Anything else that isn't a plain host and port may be a mistyped login.
+    if not _HOST_AND_PORT.fullmatch(endpoint) or (after and "@" in after[0]):
+        return "<redacted URL>"
+    return scheme + endpoint
+
+
+def _send_failure_message(
+    exc: requests.RequestException, base_url: str, timeout: float
+) -> str:
+    """Say why the request failed without leaking request details or URL secrets."""
+    where = _safe_endpoint(base_url)
+    reason = type(exc).__name__
+    # Timeouts first: ConnectTimeout is also a ConnectionError, and requests
+    # wraps a timeout while reading the body in a plain ConnectionError.
+    stalled = bool(exc.args) and isinstance(exc.args[0], ReadTimeoutError)
+    if stalled or isinstance(exc, requests.Timeout):
+        return f"OpenCRE at {where} timed out after {timeout:g}s"
+    if isinstance(exc, requests.ConnectionError):
+        return f"Could not reach OpenCRE at {where} ({reason})"
+    return f"Request to OpenCRE at {where} failed ({reason})"
 
 
 def flask_test_session(flask_client: Any) -> "_FlaskTestSession":
