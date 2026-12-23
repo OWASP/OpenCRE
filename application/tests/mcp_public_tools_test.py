@@ -395,6 +395,7 @@ class McpPublicToolsTest(unittest.TestCase):
             ("http://[::1]:5999", "http://[::1]:5999"),
             ("opencre.org", "opencre.org"),
             ("http://open_cre-web:5000/api", "http://open_cre-web:5000"),
+            ("http://उदाहरण.भारत", "http://उदाहरण.भारत"),
             # Stray whitespace, which requests accepts.
             (" http://alice:s3cr3t@127.0.0.1:5999\n", "http://127.0.0.1:5999"),
             # No scheme.
@@ -419,9 +420,12 @@ class McpPublicToolsTest(unittest.TestCase):
             ("http://alice:s3cr3t@", "<redacted URL>"),
             ("http://alice:s3cr3t", "<redacted URL>"),
             ("alice:s3cr3t", "<redacted URL>"),
-            # The "@" is percent-encoded, or a backslash stands in for "/".
+            ("http://alice:123456", "<redacted URL>"),
+            # The "@" is percent-encoded.
             ("http://alice:s3cr3t%40127.0.0.1:5999", "<redacted URL>"),
-            ("http://127.0.0.1:5999\\s3cr3t", "<redacted URL>"),
+            # requests reads a backslash as "/".
+            ("http://127.0.0.1:5999\\s3cr3t", "http://127.0.0.1:5999"),
+            ("http://127.0.0.1:5999\\alice@s3cr3t", "<redacted URL>"),
         ]
         for base_url, endpoint in cases:
             with self.subTest(base_url=base_url):

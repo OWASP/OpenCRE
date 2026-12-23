@@ -48,8 +48,10 @@ _UNSAFE_PATH_PARAM = re.compile(r"[/?#]")
 _SLASH_ALLOWED_PATH_PARAMS: Set[str] = {"crename"}
 _UNSAFE_SLASH_ALLOWED_PATH_PARAM = re.compile(r"[?#]")
 
-# A host name or bracketed IPv6 address, with an optional numeric port.
-_HOST_AND_PORT = re.compile(r"([\w.-]+|\[[0-9a-fA-F:.]+\])(:[0-9]+)?")
+# A host name (any script) or bracketed IPv6 address, with an optional port.
+_HOST_AND_PORT = re.compile(
+    r"([\w.\u0080-\U0010ffff-]+|\[[0-9a-fA-F:.]+\])(:[0-9]{1,5})?"
+)
 
 # First-path segments under /rest/v1 that are static routes, not Credoctypes.
 # Blocked so get_node cannot collide with MyOpenCRE / auth / other surfaces.
@@ -275,10 +277,10 @@ def _safe_endpoint(base_url: str) -> str:
     base_url = base_url.strip()
     match = re.match(r"https?://", base_url, re.IGNORECASE)
     scheme = match.group() if match else ""
-    before, *after = re.split(r"[/?#]", base_url[len(scheme) :], maxsplit=1)
+    before, *after = re.split(r"[/\\?#]", base_url[len(scheme) :], maxsplit=1)
     endpoint = before.rpartition("@")[2]
     # An "@" further on is ambiguous: it can end a password with an unencoded
-    # "/", "?" or "#", or it can be part of the path or query. Show neither.
+    # "/", "\", "?" or "#", or be part of the path or query. Show neither.
     # Anything else that isn't a plain host and port may be a mistyped login.
     if not _HOST_AND_PORT.fullmatch(endpoint) or (after and "@" in after[0]):
         return "<redacted URL>"
