@@ -25,7 +25,11 @@ from application.utils.harvester.file_filter import FileFilter
 from application.utils.harvester.git_repository_client import GitRepositoryClient
 from application.utils.harvester.harvest_writer import write_harvest_input
 from application.utils.harvester.incremental_pipeline import IncrementalPipeline
-from application.utils.harvester.models import DiffBlock, Document
+from application.utils.harvester.models import (
+    DiffBlock,
+    Document,
+    RepositoryCheckpoint,
+)
 from application.utils.harvester.repos_validator import validate_repositories
 from application.utils.harvester.schemas import RepositoryConfig
 
@@ -84,7 +88,7 @@ def run_harvester(
             continue
         summary.repositories += 1
         try:
-            written = _harvest_repository(
+            _harvest_repository(
                 session=session,
                 repo_cfg=repo_cfg,
                 pipeline_run_id=run_id,
@@ -94,7 +98,6 @@ def run_harvester(
                 sync_repos=sync_repos,
                 summary=summary,
             )
-            summary.chunks_written += written
         except Exception:
             summary.errors += 1
             logger.exception(
@@ -131,6 +134,11 @@ def _harvest_repository(
 
     head = client.get_current_commit_sha()
     checkpoint = checkpoint_store.load(repo_cfg.id)
+    if checkpoint is not None:
+        # `CheckpointStore.save` enforces this too, but that now runs after the
+        # chunks are staged, and its rollback cannot undo a committed write. A
+        # rejected identity must not reach `harvest_input` at all.
+        _assert_repository_identity(checkpoint, repo_cfg, provider="github")
     base = checkpoint.last_processed_commit if checkpoint else None
 
     detector = ChangeDetector(client)
@@ -196,6 +204,10 @@ def _harvest_repository(
         records.extend(chunk_pipeline.chunk(document))
 
     written = write_harvest_input(session, pipeline_run_id, records, dry_run=dry_run)
+    # Counted here, not by the caller: those rows are already committed, so a
+    # failure in `save_checkpoint` below must not erase them from the summary
+    # the CLI prints.
+    summary.chunks_written += written
 
     # Only now is `head` processed. A dry run wrote nothing, so it has no
     # progress to record: advancing the checkpoint there would make the next
@@ -204,6 +216,33 @@ def _harvest_repository(
         incremental.save_checkpoint(pipeline_run_id, head)
 
     return written
+
+
+def _assert_repository_identity(
+    checkpoint: RepositoryCheckpoint,
+    repo_cfg: RepositoryConfig,
+    *,
+    provider: str,
+) -> None:
+    """Refuse a config that points an existing checkpoint id at another source.
+
+    A checkpoint's commit history only means something for the repository and
+    branch it was recorded against, so reusing its id for a different one would
+    diff against an unrelated commit.
+    """
+    if (
+        checkpoint.provider == provider
+        and checkpoint.owner == repo_cfg.owner
+        and checkpoint.repository == repo_cfg.repo
+        and checkpoint.branch == repo_cfg.branch
+    ):
+        return
+    raise ValueError(
+        f"repository id {repo_cfg.id!r} is checkpointed against "
+        f"{checkpoint.provider}:{checkpoint.owner}/{checkpoint.repository}"
+        f"@{checkpoint.branch}; refusing to harvest "
+        f"{provider}:{repo_cfg.owner}/{repo_cfg.repo}@{repo_cfg.branch} under it"
+    )
 
 
 def _commit_timestamp(client: GitRepositoryClient, commit_sha: str) -> datetime:

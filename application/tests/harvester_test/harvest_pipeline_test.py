@@ -11,6 +11,7 @@ from application import create_app, sqla
 from application.database.db import HarvestInput
 from application.utils.harvester import pipeline as harvester_pipeline
 from application.utils.harvester.checkpoint_store import CheckpointStore
+from application.utils.harvester.incremental_pipeline import IncrementalPipeline
 from application.utils.harvester.chunk_pipeline import DocumentChunkPipeline
 from application.utils.harvester.harvest_writer import write_harvest_input
 from application.utils.harvester.models import (
@@ -18,6 +19,7 @@ from application.utils.harvester.models import (
     HeadingNode,
     IngestChunkRecord,
     Locator,
+    RepositoryCheckpoint,
     SourceInfo,
     SpanInfo,
 )
@@ -267,6 +269,52 @@ class HarvesterCheckpointTests(unittest.TestCase):
             self._checkpoint(),
             "a dry run writes no rows, so it must not record progress either",
         )
+
+    def _seed_checkpoint(self, *, branch: str) -> None:
+        CheckpointStore(session=sqla.session).save(
+            RepositoryCheckpoint(
+                repository_id="owasp-asvs",
+                last_processed_commit="older123deadbeef",
+                updated_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+                provider="github",
+                owner="OWASP",
+                repository="ASVS",
+                branch=branch,
+            )
+        )
+
+    def test_identity_change_is_rejected_before_any_chunk_is_staged(self) -> None:
+        # The fixture tracks `master`; the stored checkpoint claims `main`, so
+        # this id already belongs to a different source.
+        self._seed_checkpoint(branch="main")
+
+        summary = self._run()
+
+        self.assertEqual(summary.errors, 1)
+        self.assertEqual(
+            sqla.session.query(HarvestInput).count(),
+            0,
+            "a rejected repository identity must not reach harvest_input",
+        )
+        self.assertEqual(self._checkpoint().last_processed_commit, "older123deadbeef")
+
+    def test_committed_write_is_counted_when_checkpoint_save_fails(self) -> None:
+        with patch.object(
+            IncrementalPipeline,
+            "save_checkpoint",
+            side_effect=RuntimeError("checkpoint store unavailable"),
+        ):
+            summary = self._run()
+
+        self.assertEqual(summary.errors, 1)
+        staged = sqla.session.query(HarvestInput).count()
+        self.assertGreater(staged, 0)
+        self.assertEqual(
+            summary.chunks_written,
+            staged,
+            "rows are already committed; a checkpoint failure must not hide them",
+        )
+        self.assertIsNone(self._checkpoint())
 
     def test_failed_write_leaves_the_checkpoint_untouched(self) -> None:
         with patch.object(
