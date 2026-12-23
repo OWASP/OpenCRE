@@ -262,18 +262,26 @@ def _scrub(text: str, token: Optional[str]) -> str:
     return text.replace(token, "<redacted>") if token else text
 
 
+def _safe_endpoint(base_url: str) -> str:
+    """The base URL without user:password@, the query string or the fragment."""
+    # Work on the raw string: without a scheme, urlsplit finds no host part.
+    # Match only http(s), since "://" can also sit inside a password or query.
+    match = re.match(r"https?://", base_url, re.IGNORECASE)
+    scheme = match.group() if match else ""
+    before, *after = re.split(r"[?#]", base_url[len(scheme) :], maxsplit=1)
+    endpoint = before.rpartition("@")[2]
+    # An "@" after "?" or "#" is ambiguous: it can end a password with an
+    # unencoded "?" or "#", or it can be part of the query. Show neither.
+    if not endpoint or (after and "@" in after[0]):
+        return "<redacted URL>"
+    return scheme + endpoint
+
+
 def _send_failure_message(
     exc: requests.RequestException, base_url: str, timeout: float
 ) -> str:
     """Say why the request failed without leaking request details or URL secrets."""
-    # Secrets can sit in user:password@, the query string or the fragment.
-    # Work on the raw string: without a scheme, urlsplit finds no host part,
-    # and an unencoded "#" or "?" in a password splits it early.
-    scheme, sep, rest = base_url.partition("://")
-    if not sep:
-        scheme, rest = "", base_url
-    rest = re.split(r"[?#]", rest.rpartition("@")[2], maxsplit=1)[0]
-    where = f"{scheme}://{rest}" if sep else rest
+    where = _safe_endpoint(base_url)
     reason = type(exc).__name__
     # Timeout first: ConnectTimeout is also a ConnectionError.
     if isinstance(exc, requests.Timeout):

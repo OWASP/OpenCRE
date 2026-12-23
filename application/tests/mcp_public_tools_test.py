@@ -380,33 +380,41 @@ class McpPublicToolsTest(unittest.TestCase):
                 self.assertEqual(str(ctx.exception), expected)
 
     def test_send_failures_hide_secrets_in_odd_base_urls(self) -> None:
-        """No scheme, or a "#" or "?" inside the password, still hides it."""
-        errors = requests.exceptions
+        """Secrets stay hidden wherever they sit; a clear endpoint still shows."""
         cases = [
-            (
-                "alice:s3cr3t@127.0.0.1:5999",
-                errors.MissingSchema(),
-                "Request to OpenCRE at 127.0.0.1:5999 failed (MissingSchema)",
-            ),
-            (
-                "http://alice:s3#cr3t@127.0.0.1:5999",
-                errors.ConnectionError(),
-                "Could not reach OpenCRE at http://127.0.0.1:5999 (ConnectionError)",
-            ),
-            (
-                "http://alice:s3?cr3t@127.0.0.1:5999/api?key=s3cr3t",
-                errors.ReadTimeout(),
-                "OpenCRE at http://127.0.0.1:5999/api timed out after 2.5s",
-            ),
+            # Nothing to hide.
+            ("https://opencre.org/api", "https://opencre.org/api"),
+            ("http://[::1]:5999", "http://[::1]:5999"),
+            ("opencre.org", "opencre.org"),
+            # No scheme.
+            ("alice:s3cr3t@127.0.0.1:5999/api", "127.0.0.1:5999/api"),
+            ("opencre.org?key=s3cr3t", "opencre.org"),
+            # "/", "@" or "://" inside the password.
+            ("http://alice:s3/cr3t@127.0.0.1:5999", "http://127.0.0.1:5999"),
+            ("http://alice:s3@cr3t@127.0.0.1:5999", "http://127.0.0.1:5999"),
+            ("alice:s3cr3t://x@127.0.0.1:5999", "127.0.0.1:5999"),
+            # "://" inside the query.
+            ("opencre.org?key=s3cr3t://x", "opencre.org"),
+            # "@" after "?" or "#": password or query, so show neither.
+            ("http://127.0.0.1:5999?key=alice@s3cr3t", "<redacted URL>"),
+            ("http://127.0.0.1:5999#alice@s3cr3t", "<redacted URL>"),
+            ("127.0.0.1:5999?key=alice@s3cr3t", "<redacted URL>"),
+            ("http://alice:s3#cr3t@127.0.0.1:5999", "<redacted URL>"),
+            ("http://alice:s3?cr3t@127.0.0.1:5999/api?key=s3cr3t", "<redacted URL>"),
+            # No host left to show.
+            ("http://alice:s3cr3t@", "<redacted URL>"),
         ]
-        for base_url, error, expected in cases:
+        for base_url, endpoint in cases:
             with self.subTest(base_url=base_url):
-                client = RestClient(
-                    base_url=base_url, session=_FailingSession(error), timeout=2.5
-                )
+                # requests puts the URL in some of its own error texts.
+                error = requests.exceptions.InvalidURL(f"Failed to parse: {base_url}")
+                client = RestClient(base_url=base_url, session=_FailingSession(error))
                 with self.assertRaises(RestClientError) as ctx:
                     client.call_tool("list_standards", {})
-                self.assertEqual(str(ctx.exception), expected)
+                self.assertEqual(
+                    str(ctx.exception),
+                    f"Request to OpenCRE at {endpoint} failed (InvalidURL)",
+                )
 
     def test_missing_required_input_fails(self) -> None:
         client = self._rest()
