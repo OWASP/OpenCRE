@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import networkx as nx
 import requests
+from urllib3.exceptions import ReadTimeoutError
 
 from application import create_app, sqla  # type: ignore
 from application.database import db
@@ -365,6 +366,11 @@ class McpPublicToolsTest(unittest.TestCase):
             (errors.ReadTimeout(), f"{site} timed out after 2.5s"),
             # ConnectTimeout is also a ConnectionError, but it reads as a timeout.
             (errors.ConnectTimeout(), f"{site} timed out after 2.5s"),
+            # A response that stalls halfway comes as a plain ConnectionError.
+            (
+                errors.ConnectionError(ReadTimeoutError(None, "/", "")),
+                f"{site} timed out after 2.5s",
+            ),
             (errors.ChunkedEncodingError(), f"{failed} (ChunkedEncodingError)"),
             (errors.InvalidJSONError(), f"{failed} (InvalidJSONError)"),
         ]
@@ -386,6 +392,8 @@ class McpPublicToolsTest(unittest.TestCase):
             ("https://opencre.org", "https://opencre.org"),
             ("http://[::1]:5999", "http://[::1]:5999"),
             ("opencre.org", "opencre.org"),
+            # Stray whitespace, which requests accepts.
+            (" http://alice:s3cr3t@127.0.0.1:5999\n", "http://127.0.0.1:5999"),
             # No scheme.
             ("alice:s3cr3t@127.0.0.1:5999/api", "127.0.0.1:5999"),
             ("opencre.org?key=s3cr3t", "opencre.org"),

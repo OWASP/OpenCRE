@@ -28,6 +28,7 @@ from urllib.parse import quote, urljoin
 
 import requests
 from jsonschema import Draft7Validator
+from urllib3.exceptions import ReadTimeoutError
 from jsonschema.exceptions import ValidationError
 
 from application.defs import cre_defs as defs
@@ -266,6 +267,7 @@ def _safe_endpoint(base_url: str) -> str:
     """Only the scheme, host and port: the rest of a base URL can hold secrets."""
     # Work on the raw string: without a scheme, urlsplit finds no host part.
     # Match only http(s), since "://" can also sit inside a password or query.
+    base_url = base_url.strip()
     match = re.match(r"https?://", base_url, re.IGNORECASE)
     scheme = match.group() if match else ""
     before, *after = re.split(r"[/?#]", base_url[len(scheme) :], maxsplit=1)
@@ -283,8 +285,10 @@ def _send_failure_message(
     """Say why the request failed without leaking request details or URL secrets."""
     where = _safe_endpoint(base_url)
     reason = type(exc).__name__
-    # Timeout first: ConnectTimeout is also a ConnectionError.
-    if isinstance(exc, requests.Timeout):
+    # Timeouts first: ConnectTimeout is also a ConnectionError, and requests
+    # wraps a timeout while reading the body in a plain ConnectionError.
+    stalled = bool(exc.args) and isinstance(exc.args[0], ReadTimeoutError)
+    if stalled or isinstance(exc, requests.Timeout):
         return f"OpenCRE at {where} timed out after {timeout:g}s"
     if isinstance(exc, requests.ConnectionError):
         return f"Could not reach OpenCRE at {where} ({reason})"
