@@ -263,15 +263,15 @@ def _scrub(text: str, token: Optional[str]) -> str:
 
 
 def _safe_endpoint(base_url: str) -> str:
-    """The base URL without user:password@, the query string or the fragment."""
+    """Only the scheme, host and port: the rest of a base URL can hold secrets."""
     # Work on the raw string: without a scheme, urlsplit finds no host part.
     # Match only http(s), since "://" can also sit inside a password or query.
     match = re.match(r"https?://", base_url, re.IGNORECASE)
     scheme = match.group() if match else ""
-    before, *after = re.split(r"[?#]", base_url[len(scheme) :], maxsplit=1)
+    before, *after = re.split(r"[/?#]", base_url[len(scheme) :], maxsplit=1)
     endpoint = before.rpartition("@")[2]
-    # An "@" after "?" or "#" is ambiguous: it can end a password with an
-    # unencoded "?" or "#", or it can be part of the query. Show neither.
+    # An "@" further on is ambiguous: it can end a password with an unencoded
+    # "/", "?" or "#", or it can be part of the path or query. Show neither.
     if not endpoint or (after and "@" in after[0]):
         return "<redacted URL>"
     return scheme + endpoint

@@ -383,19 +383,22 @@ class McpPublicToolsTest(unittest.TestCase):
         """Secrets stay hidden wherever they sit; a clear endpoint still shows."""
         cases = [
             # Nothing to hide.
-            ("https://opencre.org/api", "https://opencre.org/api"),
+            ("https://opencre.org", "https://opencre.org"),
             ("http://[::1]:5999", "http://[::1]:5999"),
             ("opencre.org", "opencre.org"),
             # No scheme.
-            ("alice:s3cr3t@127.0.0.1:5999/api", "127.0.0.1:5999/api"),
+            ("alice:s3cr3t@127.0.0.1:5999/api", "127.0.0.1:5999"),
             ("opencre.org?key=s3cr3t", "opencre.org"),
-            # "/", "@" or "://" inside the password.
-            ("http://alice:s3/cr3t@127.0.0.1:5999", "http://127.0.0.1:5999"),
+            # A token in the path.
+            ("https://gw.example/s3cr3t/api", "https://gw.example"),
+            # "@" or "://" inside the password.
             ("http://alice:s3@cr3t@127.0.0.1:5999", "http://127.0.0.1:5999"),
-            ("alice:s3cr3t://x@127.0.0.1:5999", "127.0.0.1:5999"),
+            ("alice:s3cr3t://x@127.0.0.1:5999", "<redacted URL>"),
             # "://" inside the query.
             ("opencre.org?key=s3cr3t://x", "opencre.org"),
-            # "@" after "?" or "#": password or query, so show neither.
+            # "@" after "/", "?" or "#": password, path or query, so show neither.
+            ("http://alice:s3/cr3t@127.0.0.1:5999", "<redacted URL>"),
+            ("https://gw.example/me@corp/api", "<redacted URL>"),
             ("http://127.0.0.1:5999?key=alice@s3cr3t", "<redacted URL>"),
             ("http://127.0.0.1:5999#alice@s3cr3t", "<redacted URL>"),
             ("127.0.0.1:5999?key=alice@s3cr3t", "<redacted URL>"),
