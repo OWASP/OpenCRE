@@ -1,0 +1,5 @@
+# NCA ECC-2:2024 control text is built locally by
+# scripts/oie_owasp_eval/build_nca_ecc_2_2024_eval.py and must not be committed
+# (NCA publishes the PDF without a reuse licence).
+*
+!.gitignore

@@ -1,0 +1,1618 @@
+[
+  {
+    "section_id": "1-1-1",
+    "section": "1-1-1 Cybersecurity Strategy",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "571-271",
+      "560-224"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-1-2",
+    "section": "1-1-2 Cybersecurity Strategy",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "560-224",
+      "571-271"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-1-3",
+    "section": "1-1-3 Cybersecurity Strategy",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "571-271",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-2-1",
+    "section": "1-2-1 Cybersecurity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "571-271",
+      "013-021"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-2-2",
+    "section": "1-2-2 Cybersecurity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "560-224",
+      "172-101"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-2-3",
+    "section": "1-2-3 Cybersecurity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "571-271",
+      "013-021"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-3-1",
+    "section": "1-3-1 Cybersecurity Policies and Procedures",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "004-517",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-3-2",
+    "section": "1-3-2 Cybersecurity Policies and Procedures",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "004-517",
+      "510-324"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-3-3",
+    "section": "1-3-3 Cybersecurity Policies and Procedures",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "233-748",
+      "486-813"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-3-4",
+    "section": "1-3-4 Cybersecurity Policies and Procedures",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-4-1",
+    "section": "1-4-1 Cybersecurity Roles and Responsibilities",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "013-021",
+      "571-271"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-4-2",
+    "section": "1-4-2 Cybersecurity Roles and Responsibilities",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "013-021",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-5-1",
+    "section": "1-5-1 Cybersecurity Risk Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "307-242"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-5-2",
+    "section": "1-5-2 Cybersecurity Risk Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "307-242"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-5-3",
+    "section": "1-5-3 Cybersecurity Risk Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "307-242",
+      "112-648"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-5-4",
+    "section": "1-5-4 Cybersecurity Risk Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "307-242",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-6-1",
+    "section": "1-6-1 Cybersecurity in Information and Technology Project Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "004-517",
+      "112-648"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-6-2",
+    "section": "1-6-2 Cybersecurity in Information and Technology Project Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "732-148",
+      "233-748",
+      "007-274"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-6-3",
+    "section": "1-6-3 Cybersecurity in Information and Technology Project Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "036-275",
+      "613-285",
+      "715-223",
+      "433-442",
+      "233-748"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-6-4",
+    "section": "1-6-4 Cybersecurity in Information and Technology Project Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "004-517",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-7-1",
+    "section": "1-7-1 Compliance with Cybersecurity Standards, Laws and Regulations",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "510-324"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-8-1",
+    "section": "1-8-1 Periodical Cybersecurity Review and Audit",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "217-168",
+      "464-513",
+      "510-324"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-8-2",
+    "section": "1-8-2 Periodical Cybersecurity Review and Audit",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "217-168",
+      "464-513",
+      "510-324"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-8-3",
+    "section": "1-8-3 Periodical Cybersecurity Review and Audit",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "217-168",
+      "464-513"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-1",
+    "section": "1-9-1 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-2",
+    "section": "1-9-2 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-3",
+    "section": "1-9-3 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-4",
+    "section": "1-9-4 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101",
+      "428-544"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-5",
+    "section": "1-9-5 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101",
+      "247-250"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-9-6",
+    "section": "1-9-6 Cybersecurity in Human Resources",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "172-101",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-10-1",
+    "section": "1-10-1 Cybersecurity Awareness and Training Program",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "428-544"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-10-2",
+    "section": "1-10-2 Cybersecurity Awareness and Training Program",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "428-544"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-10-3",
+    "section": "1-10-3 Cybersecurity Awareness and Training Program",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "428-544"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-10-4",
+    "section": "1-10-4 Cybersecurity Awareness and Training Program",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "428-544",
+      "244-750"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "1-10-5",
+    "section": "1-10-5 Cybersecurity Awareness and Training Program",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "428-544",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-1",
+    "section": "2-1-1 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "287-823"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-2",
+    "section": "2-1-2 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "287-823"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-3",
+    "section": "2-1-3 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "287-823"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-4",
+    "section": "2-1-4 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "287-823"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-5",
+    "section": "2-1-5 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "074-873",
+      "765-788"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-1-6",
+    "section": "2-1-6 Asset Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "287-823",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-2-1",
+    "section": "2-2-1 Identity and Access Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "247-250",
+      "633-428"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-2-2",
+    "section": "2-2-2 Identity and Access Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "247-250",
+      "633-428"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-2-3",
+    "section": "2-2-3 Identity and Access Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "633-428",
+      "524-446",
+      "368-633",
+      "284-521",
+      "152-725",
+      "247-250"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-2-4",
+    "section": "2-2-4 Identity and Access Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "247-250",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-3-1",
+    "section": "2-3-1 Information System and Processing Facilities Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-3-2",
+    "section": "2-3-2 Information System and Processing Facilities Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-3-3",
+    "section": "2-3-3 Information System and Processing Facilities Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "872-574",
+      "522-616",
+      "007-274",
+      "770-362"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-3-4",
+    "section": "2-3-4 Information System and Processing Facilities Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-4-1",
+    "section": "2-4-1 Email Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "278-646",
+      "872-574"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-4-2",
+    "section": "2-4-2 Email Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "278-646",
+      "872-574"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-4-3",
+    "section": "2-4-3 Email Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "872-574",
+      "524-446",
+      "163-776",
+      "336-512"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-4-4",
+    "section": "2-4-4 Email Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "872-574",
+      "278-646",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-5-1",
+    "section": "2-5-1 Networks Security Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "467-784"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-5-2",
+    "section": "2-5-2 Networks Security Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "467-784"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-5-3",
+    "section": "2-5-3 Networks Security Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "467-784",
+      "273-600",
+      "132-146",
+      "683-036",
+      "336-512",
+      "623-550"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-5-4",
+    "section": "2-5-4 Networks Security Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "467-784",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-6-1",
+    "section": "2-6-1 Mobile Devices Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-6-2",
+    "section": "2-6-2 Mobile Devices Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-6-3",
+    "section": "2-6-3 Mobile Devices Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227",
+      "400-007",
+      "428-544"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-6-4",
+    "section": "2-6-4 Mobile Devices Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "148-227",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-7-1",
+    "section": "2-7-1 Data and Information Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "074-873",
+      "126-668"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-7-2",
+    "section": "2-7-2 Data and Information Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "074-873",
+      "765-788",
+      "126-668"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-7-3",
+    "section": "2-7-3 Data and Information Protection",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "074-873",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-8-1",
+    "section": "2-8-1 Cryptography",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "170-772"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-8-2",
+    "section": "2-8-2 Cryptography",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "170-772"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-8-3",
+    "section": "2-8-3 Cryptography",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "742-431",
+      "783-255",
+      "400-007",
+      "636-854"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-8-4",
+    "section": "2-8-4 Cryptography",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "170-772",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-9-1",
+    "section": "2-9-1 Backup and Recovery Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "163-776"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-9-2",
+    "section": "2-9-2 Backup and Recovery Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "163-776"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-9-3",
+    "section": "2-9-3 Backup and Recovery Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "163-776",
+      "257-117",
+      "240-464"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-9-4",
+    "section": "2-9-4 Backup and Recovery Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "163-776",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-10-1",
+    "section": "2-10-1 Vulnerabilities Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "732-148"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-10-2",
+    "section": "2-10-2 Vulnerabilities Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "732-148"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-10-3",
+    "section": "2-10-3 Vulnerabilities Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "732-148",
+      "007-274",
+      "888-770"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-10-4",
+    "section": "2-10-4 Vulnerabilities Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "732-148",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-11-1",
+    "section": "2-11-1 Penetration Testing",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "570-487",
+      "207-435"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-11-2",
+    "section": "2-11-2 Penetration Testing",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "570-487",
+      "207-435"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-11-3",
+    "section": "2-11-3 Penetration Testing",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "570-487",
+      "207-435"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-11-4",
+    "section": "2-11-4 Penetration Testing",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "570-487",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-12-1",
+    "section": "2-12-1 Cybersecurity Event Logs and Monitoring Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "842-876",
+      "058-083"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-12-2",
+    "section": "2-12-2 Cybersecurity Event Logs and Monitoring Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "842-876",
+      "058-083"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-12-3",
+    "section": "2-12-3 Cybersecurity Event Logs and Monitoring Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "184-284",
+      "058-083",
+      "842-876"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-12-4",
+    "section": "2-12-4 Cybersecurity Event Logs and Monitoring Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "058-083",
+      "842-876",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-13-1",
+    "section": "2-13-1 Cybersecurity Incident and Threat Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "463-577",
+      "887-750"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-13-2",
+    "section": "2-13-2 Cybersecurity Incident and Threat Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "463-577",
+      "887-750"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-13-3",
+    "section": "2-13-3 Cybersecurity Incident and Threat Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "463-577",
+      "888-770"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-13-4",
+    "section": "2-13-4 Cybersecurity Incident and Threat Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "463-577",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-14-1",
+    "section": "2-14-1 Physical Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "234-282"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-14-2",
+    "section": "2-14-2 Physical Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "234-282"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-14-3",
+    "section": "2-14-3 Physical Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "234-282",
+      "522-616"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-14-4",
+    "section": "2-14-4 Physical Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "234-282",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-15-1",
+    "section": "2-15-1 Web Application Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "636-660"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-15-2",
+    "section": "2-15-2 Web Application Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "636-660"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-15-3",
+    "section": "2-15-3 Web Application Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "132-146",
+      "273-600",
+      "228-551",
+      "633-428"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "2-15-4",
+    "section": "2-15-4 Web Application Security",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "636-660",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "3-1-1",
+    "section": "3-1-1 Cybersecurity Resilience Aspects of Business Continuity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "240-464"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "3-1-2",
+    "section": "3-1-2 Cybersecurity Resilience Aspects of Business Continuity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "240-464"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "3-1-3",
+    "section": "3-1-3 Cybersecurity Resilience Aspects of Business Continuity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "240-464",
+      "463-577"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "3-1-4",
+    "section": "3-1-4 Cybersecurity Resilience Aspects of Business Continuity Management",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "240-464",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-1-1",
+    "section": "4-1-1 Third-Party Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-1-2",
+    "section": "4-1-2 Third-Party Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285",
+      "463-577"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-1-3",
+    "section": "4-1-3 Third-Party Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285",
+      "307-242"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-1-4",
+    "section": "4-1-4 Third-Party Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-2-1",
+    "section": "4-2-1 Cloud Computing and Hosting Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-2-2",
+    "section": "4-2-2 Cloud Computing and Hosting Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-2-3",
+    "section": "4-2-3 Cloud Computing and Hosting Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285",
+      "074-873",
+      "273-600",
+      "847-247"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  },
+  {
+    "section_id": "4-2-4",
+    "section": "4-2-4 Cloud Computing and Hosting Cybersecurity",
+    "hyperlink": "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/",
+    "cre_ids": [
+      "613-285",
+      "135-200"
+    ],
+    "gold_provenance": {
+      "kind": "provisional",
+      "method": "control_text_review",
+      "standard": "NCA ECC-2:2024",
+      "note": "Each control's text checked against the CRE catalog; maintainers may refine"
+    }
+  }
+]

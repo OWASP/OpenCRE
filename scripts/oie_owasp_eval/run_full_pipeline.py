@@ -11,6 +11,8 @@ Repos (default)::
 Also supported as B2/source arms (cached ``b2_sources``)::
 
     nist                NIST SP 800-53 Rev. 5 (hub Links + OSCAL prose)
+    nca                 Saudi NCA ECC-2:2024 (provisional gold; sources from
+                        build_nca_ecc_2_2024_eval.py, not committed)
     top10               OWASP Top 10 2025
     api                 OWASP API Top 10 2023
 
@@ -79,6 +81,7 @@ GITHUB_TARGETS: Dict[str, Tuple[str, str, List[str], Optional[str]]] = {
 B2_ARMS: Dict[str, List[str]] = {
     "aix": ["owasp_llm_top10_2025"],
     "nist": ["nist_800_53_v5"],
+    "nca": ["nca_ecc_2_2024"],
     "top10": ["owasp_top10_2025"],
     "api": ["owasp_api_top10_2023"],
 }
@@ -708,8 +711,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--repos",
         default="asvs,aisvs,cheatsheets,aix",
         help=(
-            "Comma list: asvs,aisvs,cheatsheets,aix,nist,top10,api "
-            "(nist/top10/api are B2 source arms)"
+            "Comma list: asvs,aisvs,cheatsheets,aix,nist,nca,top10,api "
+            "(nist/nca/top10/api are B2 source arms)"
         ),
     )
     parser.add_argument(

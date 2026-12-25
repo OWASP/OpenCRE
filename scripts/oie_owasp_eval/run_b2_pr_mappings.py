@@ -86,6 +86,16 @@ HARNESSES: List[Dict[str, Any]] = [
         "pr": 953,
     },
     {
+        # Saudi NCA ECC-2:2024 (#1301). Provisional gold; the control text is
+        # not committed (NCA's PDF has no reuse licence). Build the per-control
+        # sources first with build_nca_ecc_2_2024_eval.py.
+        "fixture_name": "nca_ecc_2_2024",
+        "gold_file": "nca_ecc_2_2024.json",
+        "label": "NCA ECC-2:2024",
+        "pr": 0,
+        "prebuilt_sources": "scripts/oie_owasp_eval/build_nca_ecc_2_2024_eval.py",
+    },
+    {
         # Harness-only: brand-new family with no hub Nodes/Links → expect weak accuracy.
         "pr": 0,
         "local_gold": True,
@@ -431,6 +441,16 @@ def ensure_sources(
                 continue
             if harness.get("local_sources") and not href:
                 report["files"] += 1
+                continue
+            if harness.get("prebuilt_sources"):
+                # One PDF covers every section: the row hyperlink is not a
+                # per-section page, so build the sources with the named script.
+                msg = (
+                    f"{gold_filename(harness)}:{sid}: missing {out}; run "
+                    f"PYTHONPATH=. python {harness['prebuilt_sources']}"
+                )
+                report["errors"].append(msg)
+                print(f"  FAIL {msg}", flush=True)
                 continue
             if not href:
                 continue
