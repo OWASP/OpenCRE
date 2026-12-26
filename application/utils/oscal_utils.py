@@ -3,16 +3,27 @@ from cre_logging import get_logger
 logger = get_logger(__name__)
 
 import random
+import re
 from trestle.oscal import catalog
 from trestle.oscal import common
-from datetime import datetime
+from datetime import datetime, timezone
 from application.defs import cre_defs as defs
 from uuid import uuid4
 from typing import List, Optional, Union
 
 
+_CONTROL_ID_UNSAFE = re.compile(r"[^0-9A-Za-z._-]+")
+
+
+def _control_id(value: str) -> str:
+    """Return an OSCAL-safe control identifier (no whitespace or punctuation)."""
+    return f"_{_CONTROL_ID_UNSAFE.sub('_', str(value)).strip('_')}"
+
+
 def document_to_oscal(
-    document: defs.Document, uuid: Optional[str], last_modified: Optional[str]
+    document: defs.Document,
+    uuid: Optional[str] = None,
+    last_modified: Optional[str] = None,
 ) -> str:
     """
     document_to_oscal takes a single document
@@ -32,7 +43,7 @@ def document_to_oscal(
         hyperlink = f"https://opencre.org/cre/{document.id}"
 
     if not last_modified:
-        last_modified = datetime.utcnow()
+        last_modified = datetime.now(timezone.utc)
     m = None
     if document.description:
         m = common.Metadata(
@@ -60,19 +71,19 @@ def document_to_oscal(
         ctrl = None
         if link.document.doctype == defs.Credoctypes.CRE:
             ctrl = catalog.Control(
-                id=f"_{link.document.id}",
+                id=_control_id(link.document.id),
                 title=link.document.name,
                 links=[common.Link(href=f"https://opencre.org/cre/{link.document.id}")],
             )
         elif link.document.doctype == defs.Credoctypes.Standard:
             ctrl = catalog.Control(
-                id=f"_{link.document.section}",
+                id=_control_id(link.document.section),
                 title=link.document.name,
                 links=[common.Link(href=link.document.hyperlink)],
             )
         elif link.document.doctype == defs.Credoctypes.Tool:
             ctrl = catalog.Control(
-                id=f"_{link.document.sectionID}",
+                id=_control_id(link.document.sectionID),
                 title=link.document.name,
                 links=[common.Link(href=link.document.hyperlink)],
             )
@@ -98,7 +109,16 @@ def list_to_oscal(documents: List[defs.Standard | defs.Tool]) -> str:
     c = catalog.Catalog(metadata=m, uuid=str(uuid4()))
     controls: List[catalog.Control] = []
 
-    if documents[0].doctype == defs.Credoctypes.Standard:
+    if documents[0].doctype == defs.Credoctypes.CRE:
+        for doc in documents:
+            controls.append(
+                catalog.Control(
+                    id=_control_id(doc.id),
+                    title=doc.name,
+                    links=[common.Link(href=f"https://opencre.org/cre/{doc.id}")],
+                )
+            )
+    elif documents[0].doctype == defs.Credoctypes.Standard:
         for doc in documents:
             props = []
 

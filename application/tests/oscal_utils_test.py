@@ -30,6 +30,47 @@ def remove_empty_elements(d):
 
 
 class TestOSCALUtils(unittest.TestCase):
+    def test_cre_document_to_oscal_with_defaults_and_section_names(self) -> None:
+        cre = defs.CRE(name="cre-1", id="065-782", description="cre-desc")
+        cre.add_link(
+            defs.Link(
+                document=defs.Standard(
+                    name="ASVS",
+                    section="Insufficient Session Expiration",
+                    hyperlink="https://example.com/asvs/session",
+                ),
+                ltype=defs.LinkTypes.LinkedTo,
+            )
+        )
+
+        result = json.loads(oscal_utils.document_to_oscal(cre))
+
+        self.assertEqual(result["metadata"]["title"], "cre-1")
+        self.assertTrue(result["metadata"]["last_modified"].endswith("+00:00"))
+        self.assertEqual(result["controls"][0]["id"], "_Insufficient_Session_Expiration")
+        self.assertEqual(
+            result["controls"][0]["links"][0]["href"],
+            "https://example.com/asvs/session",
+        )
+
+    def test_list_to_oscal_cre_documents(self) -> None:
+        cres = [
+            defs.CRE(name="cre-1", id="001-001"),
+            defs.CRE(name="cre-2", id="002-002"),
+        ]
+
+        result = json.loads(oscal_utils.list_to_oscal(cres))
+
+        self.assertEqual([c["id"] for c in result["controls"]], ["_001-001", "_002-002"])
+        self.assertEqual([c["title"] for c in result["controls"]], ["cre-1", "cre-2"])
+        self.assertEqual(
+            [c["links"][0]["href"] for c in result["controls"]],
+            [
+                "https://opencre.org/cre/001-001",
+                "https://opencre.org/cre/002-002",
+            ],
+        )
+
     def test_cre_document_to_oscal(self) -> None:
         cre = defs.CRE(name="cre-1", id="001-001", description="cre-desc")
         for i in range(0, 5):
