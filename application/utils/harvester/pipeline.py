@@ -21,7 +21,7 @@ from application.utils.harvester.checkpoint_store import CheckpointStore
 from application.utils.harvester.chunk_pipeline import DocumentChunkPipeline
 from application.utils.harvester.config_loader import load_repo_config
 from application.utils.harvester.document_builder import DocumentBuilder
-from application.utils.harvester.file_filter import FileFilter
+from application.utils.harvester.file_filter import DEFAULT_EXCLUDE_PATTERNS, FileFilter
 from application.utils.harvester.git_repository_client import GitRepositoryClient
 from application.utils.harvester.harvest_writer import write_harvest_input
 from application.utils.harvester.incremental_pipeline import IncrementalPipeline
@@ -144,7 +144,10 @@ def _harvest_repository(
             head,
         )
 
-    file_filter = FileFilter(exclude_patterns=list(repo_cfg.paths.exclude))
+    exclude_patterns = list(
+        dict.fromkeys([*DEFAULT_EXCLUDE_PATTERNS, *repo_cfg.paths.exclude])
+    )
+    file_filter = FileFilter(exclude_patterns=exclude_patterns)
     # Path include globs: keep files matching any include pattern.
     from pathspec import PathSpec
 
