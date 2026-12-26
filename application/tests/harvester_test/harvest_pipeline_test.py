@@ -4,7 +4,7 @@ logger = get_logger(__name__)
 
 import unittest
 from datetime import datetime, timezone
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from application import create_app, sqla
 from application.database.db import HarvestInput
@@ -124,6 +124,101 @@ class DocumentChunkPipelineIntegrationTests(unittest.TestCase):
                     },
                 }
             )
+
+
+class HarvesterFileFilterTests(unittest.TestCase):
+    EXCLUDE_REPO_MODIFIED = [
+        "docs/.github/README.md",
+        "docs/en/node_modules/foo/README.md",
+        "docs/en/archive/old.md",
+        "docs/en/guide.md",
+    ]
+
+    def _run(self, exclude, modified=None):
+        from application.utils.harvester.pipeline import (
+            _harvest_repository,
+            RunSummary,
+        )
+        from application.utils.harvester.schemas import (
+            ChunkingConfig,
+            PathRules,
+            PollingConfig,
+            RepositoryConfig,
+        )
+
+        repo_cfg = RepositoryConfig(
+            id="docs",
+            type="github",
+            owner="OWASP",
+            repo="Docs",
+            branch="main",
+            paths=PathRules(include=["docs/**/*.md"], exclude=exclude),
+            chunking=ChunkingConfig(
+                strategy="markdown_heading", max_tokens=100, overlap_tokens=10
+            ),
+            polling=PollingConfig(mode="incremental", interval_minutes=60),
+        )
+        summary = RunSummary(run_id="run-test")
+        client = Mock()
+        client.get_current_commit_sha.return_value = "abc123"
+        detector = Mock()
+        detector.get_modified_files_since.return_value = (
+            modified if modified is not None else self.EXCLUDE_REPO_MODIFIED
+        )
+        with (
+            patch(
+                "application.utils.harvester.pipeline.GitRepositoryClient",
+                return_value=client,
+            ),
+            patch(
+                "application.utils.harvester.pipeline.ChangeDetector",
+                return_value=detector,
+            ),
+            patch(
+                "application.utils.harvester.pipeline._commit_timestamp",
+                return_value=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            ),
+            patch(
+                "application.utils.harvester.pipeline.IncrementalPipeline"
+            ) as incremental_cls,
+            patch(
+                "application.utils.harvester.pipeline.DocumentChunkPipeline"
+            ) as chunk_cls,
+            patch(
+                "application.utils.harvester.pipeline.write_harvest_input",
+                return_value=0,
+            ),
+        ):
+            incremental_cls.return_value.process.side_effect = lambda **kwargs: kwargs[
+                "documents"
+            ]
+            chunk_cls.return_value.chunk.return_value = []
+            _harvest_repository(
+                session=None,
+                repo_cfg=repo_cfg,
+                pipeline_run_id="run-test",
+                checkpoint_store=Mock(load=Mock(return_value=None)),
+                builder=Mock(build=Mock(return_value=object())),
+                dry_run=True,
+                sync_repos=False,
+                summary=summary,
+            )
+        return summary
+
+    def test_no_exclude_keeps_default_patterns(self) -> None:
+        summary = self._run([])
+        self.assertEqual(summary.files_seen, 4)
+        self.assertEqual(summary.files_retained, 1)
+
+    def test_custom_exclude_extends_default_patterns(self) -> None:
+        summary = self._run(["**/archive/**"])
+        self.assertEqual(summary.files_seen, 4)
+        self.assertEqual(summary.files_retained, 1)
+
+    def test_negated_exclude_overrides_default_pattern(self) -> None:
+        summary = self._run(["!**/archive/**"])
+        self.assertEqual(summary.files_seen, 4)
+        self.assertEqual(summary.files_retained, 2)
 
 
 class OieOrchestratorTests(unittest.TestCase):
