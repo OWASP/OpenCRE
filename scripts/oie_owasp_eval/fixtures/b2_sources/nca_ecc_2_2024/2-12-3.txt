@@ -1,0 +1,8 @@
+Source: 2-12-3
+Section-ID: 2-12-3
+Section: 2-12-3 Cybersecurity Event Logs and Monitoring Management
+Standard: NCA ECC-2:2024
+
+2-12 Cybersecurity Event Logs and Monitoring Management
+
+Cybersecurity requirements for cybersecurity event logs and monitoring management shall include the following as a minimum: 2.12.3.1 Activation of cybersecurity event logs for critical information assets within the entity. 2.12.3.2 Activation of cybersecurity event logs for critical and privileged accounts accessing information assets as well as for remote access events within the entity. 2.12.3.3 Identification of Security Information and Event Management (SIEM) techniques required for cybersecurity event logs collection. 2.12.3.4 Continuous monitoring of cybersecurity event logs. 2.12.3.5 Retention period of cybersecurity event logs (shall be at least 12 months).

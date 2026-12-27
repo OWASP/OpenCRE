@@ -1,0 +1,8 @@
+Source: 2-2-4
+Section-ID: 2-2-4
+Section: 2-2-4 Identity and Access Management
+Standard: NCA ECC-2:2024
+
+2-2 Identity and Access Management
+
+The implementation of cybersecurity requirements for identity and access management of the entity shall be periodically reviewed.

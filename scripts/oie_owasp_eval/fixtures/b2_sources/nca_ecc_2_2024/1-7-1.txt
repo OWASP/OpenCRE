@@ -1,0 +1,8 @@
+Source: 1-7-1
+Section-ID: 1-7-1
+Section: 1-7-1 Compliance with Cybersecurity Standards, Laws and Regulations
+Standard: NCA ECC-2:2024
+
+1-7 Compliance with Cybersecurity Standards, Laws and Regulations
+
+If there are nationally approved international agreements or commitments that include cybersecurity requirements, the entity shall identify and comply with these requirements.

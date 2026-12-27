@@ -1,0 +1,8 @@
+Source: 2-1-5
+Section-ID: 2-1-5
+Section: 2-1-5 Asset Management
+Standard: NCA ECC-2:2024
+
+2-1 Asset Management
+
+Information and technology assets of the entity shall be classified, labeled, and handled as per the relevant legislative and regulatory requirements.

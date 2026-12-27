@@ -1,0 +1,8 @@
+Source: 1-9-5
+Section-ID: 1-9-5
+Section: 1-9-5 Cybersecurity in Human Resources
+Standard: NCA ECC-2:2024
+
+1-9 Cybersecurity in Human Resources
+
+The personnel’s powers shall be reviewed and revoked immediately upon the end/termination of their employment with the entity.

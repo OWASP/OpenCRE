@@ -1,0 +1,8 @@
+Source: 1-6-4
+Section-ID: 1-6-4
+Section: 1-6-4 Cybersecurity in Information and Technology Project Management
+Standard: NCA ECC-2:2024
+
+1-6 Cybersecurity in Information and Technology Project Management
+
+The cybersecurity requirements for project management within the entity shall be periodically reviewed.

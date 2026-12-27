@@ -67,14 +67,39 @@ class ZAP(ParserInterface):
         base_parser_defs.validate_classification_tags(results)
         return ParseResult(results=results)
 
+    @staticmethod
+    def _is_top10_item(entry: defs.Node, num: int) -> bool:
+        """True if ``entry`` is item ``A<num>`` of an OWASP Top 10 edition.
+
+        Hub rows keep the item number in ``sectionID`` ("A01", title in
+        ``section``); older rows put it at the start of ``section``
+        ("A1:2017-Injection"). A plain substring test would match A1 to A10.
+        """
+        item = re.compile(rf"^A0*{num}(?!\d)", re.IGNORECASE)
+        sid = (getattr(entry, "sectionID", "") or "").strip()
+        if sid:
+            return bool(item.match(sid))
+        return bool(item.match((entry.section or "").strip()))
+
+    @staticmethod
+    def _add_cre_link(alert: defs.Tool, cre: defs.Document) -> None:
+        # Top 10 items and CWEs often share a CRE (e.g. Injection); linking the
+        # same CRE twice raises DuplicateLinkException and aborts the import.
+        link = defs.Link(ltype=defs.LinkTypes.AutomaticallyLinkedTo, document=cre)
+        if not alert.has_link(link):
+            alert.add_link(link)
+
     def __link_to_top10(
         self, alert: defs.Tool, top10: re.Match[str] | None, cache: db.Node_collection
     ):
         for match in top10:
             year = match.group("year")
-            num = match.group("num")
-            entries = cache.get_nodes(name=f"Top10 {year}", ntype="Standard")
-            entry = [e for e in entries if str(int(num)) in e.section]
+            num = int(match.group("num"))
+            entries = []
+            # Standards are stored as "OWASP Top 10 <year>"; keep the old name too.
+            for name in (f"OWASP Top 10 {year}", f"Top10 {year}"):
+                entries.extend(cache.get_nodes(name=name, ntype="Standard") or [])
+            entry = [e for e in entries if self._is_top10_item(e, num)]
             if entry:
                 logger.info(
                     f"Found zap alert {alert.name} linking to {entry[0].name}{entry[0].section}"
@@ -84,12 +109,7 @@ class ZAP(ParserInterface):
                     for nl in entry[0].links
                     if nl.document.doctype == defs.Credoctypes.CRE
                 ]:
-                    alert.add_link(
-                        defs.Link(
-                            ltype=defs.LinkTypes.AutomaticallyLinkedTo,
-                            document=cre.document,
-                        )
-                    )
+                    self._add_cre_link(alert, cre.document)
             else:
                 logger.error(
                     f"Zap Alert {alert.name} links to OWASP top 10 {year}:{num} but CRE doesn't know about it, incomplete data?"
@@ -105,12 +125,7 @@ class ZAP(ParserInterface):
         for node in cwe_nodes:
             for link in node.links:
                 if link.document.doctype == defs.Credoctypes.CRE:
-                    alert.add_link(
-                        defs.Link(
-                            ltype=defs.LinkTypes.AutomaticallyLinkedTo,
-                            document=link.document,
-                        )
-                    )
+                    self._add_cre_link(alert, link.document)
         if not cwe_nodes:
             logger.error(
                 f"opencre.org does not know of CWE {cweId}, it is linked to by zap alert: {alert.name}"

@@ -1,0 +1,8 @@
+Source: 2-10-3
+Section-ID: 2-10-3
+Section: 2-10-3 Vulnerabilities Management
+Standard: NCA ECC-2:2024
+
+2-10 Vulnerabilities Management
+
+Cybersecurity requirements for technical vulnerabilities management shall include the following as a minimum: 2.10.3.1 Periodic vulnerabilities assessment and detection. 2.10.3.2 Vulnerabilities classification based on their severities. 2.10.3.3 Vulnerabilities remediation based on their classification and the associated cyber risks. 2.10.3.4 Patch management to remediate vulnerabilities, and ensuring the integrity and effectiveness of these updates and fixes are verified using a non-production environment before being applied. 2.10.3.5 Communication and subscription with trusted resources for new and up-to- date vulnerabilities.

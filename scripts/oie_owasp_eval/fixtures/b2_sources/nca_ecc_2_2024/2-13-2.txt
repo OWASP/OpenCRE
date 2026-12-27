@@ -1,0 +1,8 @@
+Source: 2-13-2
+Section-ID: 2-13-2
+Section: 2-13-2 Cybersecurity Incident and Threat Management
+Standard: NCA ECC-2:2024
+
+2-13 Cybersecurity Incident and Threat Management
+
+Requirements for cybersecurity incident and threat management within the entity shall be implemented.

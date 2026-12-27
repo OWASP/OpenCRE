@@ -1,0 +1,8 @@
+Source: 1-5-4
+Section-ID: 1-5-4
+Section: 1-5-4 Cybersecurity Risk Management
+Standard: NCA ECC-2:2024
+
+1-5 Cybersecurity Risk Management
+
+The cybersecurity risk management methodology and procedures shall be reviewed and updated at planned intervals (or in case of changes to the relevant legislative and regulatory requirements and standards). Changes shall be documented and approved.

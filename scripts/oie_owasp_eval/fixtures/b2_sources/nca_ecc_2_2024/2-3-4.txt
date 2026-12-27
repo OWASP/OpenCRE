@@ -1,0 +1,8 @@
+Source: 2-3-4
+Section-ID: 2-3-4
+Section: 2-3-4 Information System and Processing Facilities Protection
+Standard: NCA ECC-2:2024
+
+2-3 Information System and Processing Facilities Protection
+
+The implementation of cybersecurity requirements for protection of the information system and processing facilities of the entity shall be periodically reviewed.

@@ -1,0 +1,8 @@
+Source: 2-14-2
+Section-ID: 2-14-2
+Section: 2-14-2 Physical Security
+Standard: NCA ECC-2:2024
+
+2-14 Physical Security
+
+Cybersecurity requirements for protection of information and technology assets of the entity against unauthorized physical access, loss, theft, and damage shall be implemented.

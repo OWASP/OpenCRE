@@ -1,0 +1,8 @@
+Source: 1-8-2
+Section-ID: 1-8-2
+Section: 1-8-2 Periodical Cybersecurity Review and Audit
+Standard: NCA ECC-2:2024
+
+1-8 Periodical Cybersecurity Review and Audit
+
+The implementation of cybersecurity controls by the entity shall be reviewed and audited by parties other than the cybersecurity department at the entity, provided that the audit and review are to be conducted independently while considering the principle of conflict of interest, as per the Generally Accepted Auditing Standards (GAAS) and the relevant legislative and regulatory requirements.

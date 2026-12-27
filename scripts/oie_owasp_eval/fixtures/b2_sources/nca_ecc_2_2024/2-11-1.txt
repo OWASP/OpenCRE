@@ -1,0 +1,8 @@
+Source: 2-11-1
+Section-ID: 2-11-1
+Section: 2-11-1 Penetration Testing
+Standard: NCA ECC-2:2024
+
+2-11 Penetration Testing
+
+Cybersecurity requirements for penetration testing within the entity shall be identified, documented, and approved.

@@ -1,0 +1,8 @@
+Source: 2-1-6
+Section-ID: 2-1-6
+Section: 2-1-6 Asset Management
+Standard: NCA ECC-2:2024
+
+2-1 Asset Management
+
+Cybersecurity requirements for managing information and technology assets of the entity shall be periodically reviewed.

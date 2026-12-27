@@ -1,0 +1,8 @@
+Source: 1-4-2
+Section-ID: 1-4-2
+Section: 1-4-2 Cybersecurity Roles and Responsibilities
+Standard: NCA ECC-2:2024
+
+1-4 Cybersecurity Roles and Responsibilities
+
+The cybersecurity roles and responsibilities within the entity shall be reviewed and updated at planned intervals (or in case of changes to the relevant legislative and regulatory requirements).

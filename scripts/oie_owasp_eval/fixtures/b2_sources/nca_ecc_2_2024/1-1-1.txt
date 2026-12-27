@@ -1,0 +1,8 @@
+Source: 1-1-1
+Section-ID: 1-1-1
+Section: 1-1-1 Cybersecurity Strategy
+Standard: NCA ECC-2:2024
+
+1-1 Cybersecurity Strategy
+
+The cybersecurity strategy of the entity shall be identified, documented, and approved, and it shall be supported by the head of the entity or his/her delegate (Hereinafter referred to as the “Authorized Official”). The strategy goals shall be in line with the relevant legislative and regulatory requirements.

@@ -1,0 +1,8 @@
+Source: 2-2-1
+Section-ID: 2-2-1
+Section: 2-2-1 Identity and Access Management
+Standard: NCA ECC-2:2024
+
+2-2 Identity and Access Management
+
+Cybersecurity requirements for identity and access management of the entity shall be identified, documented, and approved.

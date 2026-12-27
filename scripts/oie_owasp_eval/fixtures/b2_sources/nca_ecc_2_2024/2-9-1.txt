@@ -1,0 +1,8 @@
+Source: 2-9-1
+Section-ID: 2-9-1
+Section: 2-9-1 Backup and Recovery Management
+Standard: NCA ECC-2:2024
+
+2-9 Backup and Recovery Management
+
+Cybersecurity requirements for backup and recovery management within the entity shall be identified, documented, and approved.

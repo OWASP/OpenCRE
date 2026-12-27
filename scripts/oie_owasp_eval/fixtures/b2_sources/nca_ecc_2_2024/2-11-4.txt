@@ -1,0 +1,8 @@
+Source: 2-11-4
+Section-ID: 2-11-4
+Section: 2-11-4 Penetration Testing
+Standard: NCA ECC-2:2024
+
+2-11 Penetration Testing
+
+The implementation of cybersecurity requirements for penetration testing shall be periodically reviewed.

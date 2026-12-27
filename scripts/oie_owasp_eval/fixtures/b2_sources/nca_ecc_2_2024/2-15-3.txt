@@ -1,0 +1,8 @@
+Source: 2-15-3
+Section-ID: 2-15-3
+Section: 2-15-3 Web Application Security
+Standard: NCA ECC-2:2024
+
+2-15 Web Application Security
+
+Cybersecurity requirements for protection of external web applications of the entity shall include the following as a minimum: 2.15.3.1 Use of web application firewall. 2.15.3.2 Adoption of the multi-tier architecture principle. 2.15.3.3 Use of secure protocols (e.g. HTTPS). 2.15.3.4 Clarification of the secure usage policy for users. 2.15.3.5 User authentication, and the suitable authentication factors and their numbers as well as the authentication techniques shall be defined based on the result of impact assessment of authentication failure and bypass for users’ access.

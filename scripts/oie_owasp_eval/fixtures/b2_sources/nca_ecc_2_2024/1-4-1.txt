@@ -1,0 +1,8 @@
+Source: 1-4-1
+Section-ID: 1-4-1
+Section: 1-4-1 Cybersecurity Roles and Responsibilities
+Standard: NCA ECC-2:2024
+
+1-4 Cybersecurity Roles and Responsibilities
+
+The Authorized Official shall identify, document, and approve the governance organizational structure, roles, and responsibilities of the entity’s cybersecurity, and assign the persons concerned therewith. The necessary support shall be provided for the implementation thereof while ensuring that this does not result in a conflict of interests.

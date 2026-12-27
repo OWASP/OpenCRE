@@ -1,0 +1,8 @@
+Source: 1-8-1
+Section-ID: 1-8-1
+Section: 1-8-1 Periodical Cybersecurity Review and Audit
+Standard: NCA ECC-2:2024
+
+1-8 Periodical Cybersecurity Review and Audit
+
+The cybersecurity department of the entity shall periodically review the implementation of cybersecurity controls by the entity.

@@ -1,0 +1,8 @@
+Source: 2-10-1
+Section-ID: 2-10-1
+Section: 2-10-1 Vulnerabilities Management
+Standard: NCA ECC-2:2024
+
+2-10 Vulnerabilities Management
+
+Cybersecurity requirements for technical vulnerabilities management within the entity shall be identified, documented, and approved.

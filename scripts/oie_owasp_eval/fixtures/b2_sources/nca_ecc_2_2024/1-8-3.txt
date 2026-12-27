@@ -1,0 +1,8 @@
+Source: 1-8-3
+Section-ID: 1-8-3
+Section: 1-8-3 Periodical Cybersecurity Review and Audit
+Standard: NCA ECC-2:2024
+
+1-8 Periodical Cybersecurity Review and Audit
+
+The results of cybersecurity audits and reviews shall be documented and presented to the cybersecurity supervisory committee and the Authorized Official. Results shall include the audit and review scope, observations, recommendations, corrective actions, and remediation plans.
