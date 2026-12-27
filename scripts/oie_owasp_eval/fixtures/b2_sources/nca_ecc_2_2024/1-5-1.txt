@@ -1,0 +1,8 @@
+Source: 1-5-1
+Section-ID: 1-5-1
+Section: 1-5-1 Cybersecurity Risk Management
+Standard: NCA ECC-2:2024
+
+1-5 Cybersecurity Risk Management
+
+The cybersecurity department of the entity shall identify, document, and approve the cybersecurity risk management methodology and procedures within the entity, in accordance with considerations of confidentiality, and the integrity and availability of information and technology assets.

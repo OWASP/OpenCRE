@@ -1,0 +1,8 @@
+Source: 1-6-2
+Section-ID: 1-6-2
+Section: 1-6-2 Cybersecurity in Information and Technology Project Management
+Standard: NCA ECC-2:2024
+
+1-6 Cybersecurity in Information and Technology Project Management
+
+The cybersecurity requirements for project management and information and technology asset changes within the entity shall include the following as a minimum: 1.6.2.1 Vulnerability assessment and remediation. 1.6.2.2 Reviewing secure configuration and hardening and updates packages before launching projects and changes.

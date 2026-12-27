@@ -1,0 +1,8 @@
+Source: 2-5-4
+Section-ID: 2-5-4
+Section: 2-5-4 Networks Security Management
+Standard: NCA ECC-2:2024
+
+2-5 Networks Security Management
+
+The implementation of cybersecurity requirements for the entity’s network security management shall be periodically reviewed.

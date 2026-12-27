@@ -1,0 +1,8 @@
+Source: 4-2-3
+Section-ID: 4-2-3
+Section: 4-2-3 Cloud Computing and Hosting Cybersecurity
+Standard: NCA ECC-2:2024
+
+4-2 Cloud Computing and Hosting Cybersecurity
+
+In accordance with the relevant legislative and regulatory requirements, and in addition to the applicable controls in the Main Domains (1), (2), and (3) and Subdomain (4.1) that are necessary to protect the entity’s data or services provided thereto, cybersecurity requirements for use of cloud computing and hosting services shall include the following as a minimum: 4.2.3.1 Protection of entity’s data by cloud and hosting service providers in accordance with its classification level and returning data (in a usable format) upon service completion. 4.2.3.2 Separation of the entity’s environment (especially virtual servers) from environments of other entities within the cloud computing service provider.

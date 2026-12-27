@@ -1,0 +1,8 @@
+Source: 2-6-1
+Section-ID: 2-6-1
+Section: 2-6-1 Mobile Devices Security
+Standard: NCA ECC-2:2024
+
+2-6 Mobile Devices Security
+
+Cybersecurity requirements for mobile devices and BYOD security when connected to the entity’s network shall be identified, documented, and approved.

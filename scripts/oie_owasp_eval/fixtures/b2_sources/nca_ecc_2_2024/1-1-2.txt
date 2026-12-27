@@ -1,0 +1,8 @@
+Source: 1-1-2
+Section-ID: 1-1-2
+Section: 1-1-2 Cybersecurity Strategy
+Standard: NCA ECC-2:2024
+
+1-1 Cybersecurity Strategy
+
+The entity shall execute an action plan to apply the cybersecurity strategy.

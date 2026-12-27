@@ -1,0 +1,8 @@
+Source: 1-5-3
+Section-ID: 1-5-3
+Section: 1-5-3 Cybersecurity Risk Management
+Standard: NCA ECC-2:2024
+
+1-5 Cybersecurity Risk Management
+
+The cybersecurity risk assessment procedures shall be implemented at least in the following cases: 1.5.3.1 At early stage of technology projects. 1.5.3.2 Before making major changes to technology infrastructure. 1.5.3.3 During planning to obtain third party services. 1.5.3.4 During planning and before the release of new technology services and products.

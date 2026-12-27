@@ -1,0 +1,8 @@
+Source: 4-2-2
+Section-ID: 4-2-2
+Section: 4-2-2 Cloud Computing and Hosting Cybersecurity
+Standard: NCA ECC-2:2024
+
+4-2 Cloud Computing and Hosting Cybersecurity
+
+Cybersecurity requirements for the cloud computing and hosting services within the entity shall be implemented.

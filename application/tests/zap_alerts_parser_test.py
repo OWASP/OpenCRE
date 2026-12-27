@@ -229,3 +229,69 @@ class TestZAPAlertsParser(unittest.TestCase):
             self.assertEqual(name, zap_alerts_parser.ZAP().name)
             self.assertEqual(len(nodes), 1)
             self.assertCountEqual(expected.todict(), nodes[0].todict())
+
+    @patch.object(git, "clone")
+    def test_register_zap_alert_links_hub_top10_items_once(self, mock_git) -> None:
+        # Hub rows are named "OWASP Top 10 <year>", keep the item number in
+        # sectionID and the title in section. A01 must not match A10, and a CRE
+        # reached through both Top 10 tags and the CWE is linked only once.
+        alert = """
+        ---
+        title: "SQL Injection"
+        alertid: 40018
+        alerttype: "Active"
+        solution: "Use prepared statements."
+        cwe: 89
+        alerttags:
+        - OWASP_2021_A03
+        - OWASP_2021_A01
+        - OWASP_2017_A01
+        code: https://github.com/zaproxy/zap-extensions/blob/main/addOns/ascanrules/src/main/java/org/zaproxy/zap/extension/ascanrules/SqlInjectionScanRule.java
+        ---
+        """
+
+        repo = self.Repo()
+        loc = tempfile.mkdtemp()
+        path = os.path.join(loc, zap_alerts_parser.ZAP().alerts_path)
+        os.makedirs(path)
+        repo.working_dir = loc
+        mock_git.return_value = repo
+        with open(os.path.join(path, "alert0.md"), "w") as mdf:
+            mdf.write(alert)
+
+        injection = self.collection.add_cre(defs.CRE(name="Injection", id="760-764"))
+        access = self.collection.add_cre(defs.CRE(name="Access", id="724-770"))
+        ssrf = self.collection.add_cre(defs.CRE(name="SSRF", id="028-728"))
+        rows = [
+            ("OWASP Top 10 2021", "Server Side Request Forgery (SSRF)", "A10", ssrf),
+            ("OWASP Top 10 2021", "Broken Access Controls", "A01", access),
+            ("OWASP Top 10 2021", "Injection", "A03", injection),
+            ("OWASP Top 10 2017", "A1:2017-Injection", "", injection),
+            ("CWE", "SQL Injection", "89", injection),
+        ]
+        for name, section, section_id, cre in rows:
+            node = self.collection.add_node(
+                defs.Standard(name=name, section=section, sectionID=section_id)
+            )
+            self.collection.add_link(cre=cre, node=node, ltype=defs.LinkTypes.LinkedTo)
+
+        entries = zap_alerts_parser.ZAP().parse(
+            cache=self.collection, ph=prompt_client.PromptHandler(self.collection)
+        )
+
+        nodes = entries.results[zap_alerts_parser.ZAP().name]
+        self.assertEqual(len(nodes), 1)
+        self.assertEqual(
+            ["724-770", "760-764"],
+            sorted(link.document.id for link in nodes[0].links),
+        )
+
+    def test_is_top10_item_does_not_match_a10_for_a1(self) -> None:
+        a10 = defs.Standard(name="OWASP Top 10 2021", section="SSRF", sectionID="A10")
+        a01 = defs.Standard(name="OWASP Top 10 2021", section="Broken", sectionID="A01")
+        legacy = defs.Standard(name="Top10 2017", section="A1:2017-Injection")
+        self.assertFalse(zap_alerts_parser.ZAP._is_top10_item(a10, 1))
+        self.assertTrue(zap_alerts_parser.ZAP._is_top10_item(a01, 1))
+        self.assertTrue(zap_alerts_parser.ZAP._is_top10_item(a10, 10))
+        self.assertTrue(zap_alerts_parser.ZAP._is_top10_item(legacy, 1))
+        self.assertFalse(zap_alerts_parser.ZAP._is_top10_item(legacy, 10))

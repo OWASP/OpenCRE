@@ -1,0 +1,8 @@
+Source: 1-2-1
+Section-ID: 1-2-1
+Section: 1-2-1 Cybersecurity Management
+Standard: NCA ECC-2:2024
+
+1-2 Cybersecurity Management
+
+A department for cybersecurity shall be established within the entity. This department shall be independent from the Information Technology and Communications Department (As per High Order No. 37140, dated 14/08/1438H.). It is recommended that the Cybersecurity Department reports directly to the head of the entity or his/her delegate while ensuring that this does not result in a conflict of interests.

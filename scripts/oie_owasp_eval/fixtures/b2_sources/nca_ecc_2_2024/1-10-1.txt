@@ -1,0 +1,8 @@
+Source: 1-10-1
+Section-ID: 1-10-1
+Section: 1-10-1 Cybersecurity Awareness and Training Program
+Standard: NCA ECC-2:2024
+
+1-10 Cybersecurity Awareness and Training Program
+
+A cybersecurity awareness program, delivered through multiple channels, shall be periodically developed and approved by the entity to strengthen the awareness about cybersecurity, cyber threats, and risks, and to build a positive cybersecurity awareness culture.

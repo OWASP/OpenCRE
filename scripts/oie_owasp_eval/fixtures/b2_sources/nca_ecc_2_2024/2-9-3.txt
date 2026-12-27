@@ -1,0 +1,8 @@
+Source: 2-9-3
+Section-ID: 2-9-3
+Section: 2-9-3 Backup and Recovery Management
+Standard: NCA ECC-2:2024
+
+2-9 Backup and Recovery Management
+
+Cybersecurity requirements for backup and recovery management shall include the following as a minimum: 2.9.3.1 Scope of backups to cover critical technology and information assets. 2.9.3.2 Ability to perform quick recovery of data and systems after cybersecurity incidents. 2.9.3.3 Periodic testing for the effectiveness of backup recovery.

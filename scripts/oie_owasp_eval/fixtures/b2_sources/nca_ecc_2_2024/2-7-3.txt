@@ -1,0 +1,8 @@
+Source: 2-7-3
+Section-ID: 2-7-3
+Section: 2-7-3 Data and Information Protection
+Standard: NCA ECC-2:2024
+
+2-7 Data and Information Protection
+
+The implementation of cybersecurity requirements for protecting data and information of the entity shall be periodically reviewed.

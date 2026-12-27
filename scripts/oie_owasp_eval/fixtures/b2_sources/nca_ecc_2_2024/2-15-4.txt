@@ -1,0 +1,8 @@
+Source: 2-15-4
+Section-ID: 2-15-4
+Section: 2-15-4 Web Application Security
+Standard: NCA ECC-2:2024
+
+2-15 Web Application Security
+
+Cybersecurity requirements for protection of web applications of the entity shall be periodically reviewed.

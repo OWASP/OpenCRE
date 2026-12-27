@@ -1,0 +1,8 @@
+Source: 2-6-3
+Section-ID: 2-6-3
+Section: 2-6-3 Mobile Devices Security
+Standard: NCA ECC-2:2024
+
+2-6 Mobile Devices Security
+
+Cybersecurity requirements for mobile devices and BYOD security of the entity shall include the following as a minimum: 2.6.3.1 Separation and encryption of the entity’s data and information stored on mobile devices and BYODs. 2.6.3.2 Controlled and restricted use based on the requirements of the interest of the entity's business. 2.6.3.3 Deletion of the entity’s data and information stored on mobile devices and BYOD in cases of device loss or after the ending/termination of employment with the entity. 2.6.3.4 Security awareness for users.

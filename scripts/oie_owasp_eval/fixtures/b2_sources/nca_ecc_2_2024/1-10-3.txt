@@ -1,0 +1,8 @@
+Source: 1-10-3
+Section-ID: 1-10-3
+Section: 1-10-3 Cybersecurity Awareness and Training Program
+Standard: NCA ECC-2:2024
+
+1-10 Cybersecurity Awareness and Training Program
+
+The cybersecurity awareness program shall include how to protect the entity against the most important and latest cyber risks and threats, including: 1.10.3.1 Secure handling of email services, especially phishing emails. 1.10.3.2 Secure handling of mobile devices and storage media. 1.10.3.3 Secure Internet browsing. 1.10.3.4 Secure usage of social media.

@@ -1,0 +1,8 @@
+Source: 1-10-2
+Section-ID: 1-10-2
+Section: 1-10-2 Cybersecurity Awareness and Training Program
+Standard: NCA ECC-2:2024
+
+1-10 Cybersecurity Awareness and Training Program
+
+The approved cybersecurity awareness program shall be implemented within the entity.

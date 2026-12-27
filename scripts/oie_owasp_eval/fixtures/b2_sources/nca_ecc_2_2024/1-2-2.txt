@@ -1,0 +1,8 @@
+Source: 1-2-2
+Section-ID: 1-2-2
+Section: 1-2-2 Cybersecurity Management
+Standard: NCA ECC-2:2024
+
+1-2 Cybersecurity Management
+
+All cybersecurity positions shall be filled out with full-time and qualified Saudi cybersecurity professionals.

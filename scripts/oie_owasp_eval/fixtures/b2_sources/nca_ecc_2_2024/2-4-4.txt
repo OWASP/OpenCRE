@@ -1,0 +1,8 @@
+Source: 2-4-4
+Section-ID: 2-4-4
+Section: 2-4-4 Email Protection
+Standard: NCA ECC-2:2024
+
+2-4 Email Protection
+
+The implementation of cybersecurity requirements for email service of the entity shall be periodically reviewed .

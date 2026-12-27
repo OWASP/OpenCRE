@@ -1,0 +1,8 @@
+Source: 2-12-4
+Section-ID: 2-12-4
+Section: 2-12-4 Cybersecurity Event Logs and Monitoring Management
+Standard: NCA ECC-2:2024
+
+2-12 Cybersecurity Event Logs and Monitoring Management
+
+The implementation of cybersecurity requirements for cybersecurity event logs and monitoring management within the entity shall be periodically reviewed.

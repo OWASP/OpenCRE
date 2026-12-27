@@ -1,0 +1,8 @@
+Source: 1-9-4
+Section-ID: 1-9-4
+Section: 1-9-4 Cybersecurity in Human Resources
+Standard: NCA ECC-2:2024
+
+1-9 Cybersecurity in Human Resources
+
+Cybersecurity requirements for personnel during their employment relationship with the entity shall include the following as a minimum: 1.9.4.1 Cybersecurity awareness (during on-boarding and during employment). 1.9.4.2 Implementation and compliance with cybersecurity requirements, as per the entity’s cybersecurity policies, procedures, and operations.

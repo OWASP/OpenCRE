@@ -1,0 +1,8 @@
+Source: 2-4-1
+Section-ID: 2-4-1
+Section: 2-4-1 Email Protection
+Standard: NCA ECC-2:2024
+
+2-4 Email Protection
+
+Cybersecurity requirements for protection of the email service of the entity shall be identified, documented, and approved.

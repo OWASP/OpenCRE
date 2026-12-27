@@ -1,0 +1,8 @@
+Source: 1-2-3
+Section-ID: 1-2-3
+Section: 1-2-3 Cybersecurity Management
+Standard: NCA ECC-2:2024
+
+1-2 Cybersecurity Management
+
+A cybersecurity supervisory committee shall be established pursuant to the instruction of the entity’s Authorized Official to ensure compliance with, support for, and monitoring of the implementation of the cybersecurity programs and regulations. The committee’s members, responsibilities, and governance framework shall be identified, documented, and approved. The committee shall include the head of the cybersecurity department as a member. It is recommended that the committee reports directly to the head of the entity or his/her delegate while ensuring that this does not result in a conflict of interests.

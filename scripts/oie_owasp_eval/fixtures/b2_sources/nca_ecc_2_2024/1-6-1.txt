@@ -1,0 +1,8 @@
+Source: 1-6-1
+Section-ID: 1-6-1
+Section: 1-6-1 Cybersecurity in Information and Technology Project Management
+Standard: NCA ECC-2:2024
+
+1-6 Cybersecurity in Information and Technology Project Management
+
+Cybersecurity requirements shall be included in the project management methodology and procedures and in the information and technology asset change management within the entity to ensure identifying and managing cybersecurity risks as part of the technology project lifecycle. The cybersecurity requirements shall be a key part of the requirements for technology projects.

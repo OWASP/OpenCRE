@@ -1,0 +1,8 @@
+Source: 2-7-1
+Section-ID: 2-7-1
+Section: 2-7-1 Data and Information Protection
+Standard: NCA ECC-2:2024
+
+2-7 Data and Information Protection
+
+Cybersecurity requirements for protecting and handling data and information of the entity shall be identified, documented, and approved, as per the relevant legislative and regulatory requirements.

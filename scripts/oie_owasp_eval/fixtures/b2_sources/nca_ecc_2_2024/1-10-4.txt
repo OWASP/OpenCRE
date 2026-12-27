@@ -1,0 +1,8 @@
+Source: 1-10-4
+Section-ID: 1-10-4
+Section: 1-10-4 Cybersecurity Awareness and Training Program
+Standard: NCA ECC-2:2024
+
+1-10 Cybersecurity Awareness and Training Program
+
+Specialized skills and necessary training shall be provided to personnel in positions that are linked directly to cybersecurity within the entity. Such skills and training shall be classified in line with their cybersecurity responsibilities, including: 1.10.4.1 Cybersecurity department personnel. 1.10.4.2 Personnel working on software/application development and those working on information and technology assets of the entity. 1.10.4.3 Executive and supervisory positions.
