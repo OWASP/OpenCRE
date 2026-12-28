@@ -13,6 +13,14 @@ import { Document, PaginatedResponse } from '../../types';
 import { getDocumentDisplayName, groupLinksByType, scrollMountToTop } from '../../utils';
 import { getDocumentTypeText } from '../../utils/document';
 
+const encodeRouteParam = (value: string): string => {
+  try {
+    return encodeURIComponent(decodeURIComponent(value));
+  } catch {
+    return encodeURIComponent(value);
+  }
+};
+
 export const StandardSection = () => {
   const { id, section, sectionID, subsection } = useParams<{
     id: string;
@@ -27,14 +35,14 @@ export const StandardSection = () => {
   const [data, setData] = useState<PaginatedResponse | null>();
 
   const getSectionParameter = (): string => {
-    return section ? `&section=${encodeURIComponent(section)}` : '';
+    return section ? `&section=${encodeRouteParam(section)}` : '';
   };
   const getSectionIDParameter = (): string => {
-    return sectionID ? `&sectionID=${encodeURIComponent(sectionID)}` : '';
+    return sectionID ? `&sectionID=${encodeRouteParam(sectionID)}` : '';
   };
 
   const getSubsectionParameter = (): string => {
-    return subsection ? `&subsection=${encodeURIComponent(subsection)}` : '';
+    return subsection ? `&subsection=${encodeRouteParam(subsection)}` : '';
   };
 
   useEffect(() => {
