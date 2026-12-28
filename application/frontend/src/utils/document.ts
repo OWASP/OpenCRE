@@ -53,13 +53,10 @@ export const getInternalUrl = (doc: Document): string => {
   if (doc.doctype.toLowerCase() != 'cre') {
     var standardAPIPath = `/node/${doc.doctype.toLowerCase()}/${doc.name}`;
     if (doc) {
-      if (doc.section) {
-        standardAPIPath += `/section/${encodeURIComponent(doc.section)}`;
-      } else if (doc.sectionID) {
+      if (doc.sectionID) {
         standardAPIPath += `/sectionid/${encodeURIComponent(doc.sectionID)}`;
-      }
-      if (doc.subsection) {
-        standardAPIPath += `/subsection/${encodeURIComponent(doc.subsection)}`;
+      } else if (doc.section) {
+        standardAPIPath += `/section/${encodeURIComponent(doc.section)}`;
       }
       if (doc.subsection) {
         standardAPIPath += `/subsection/${encodeURIComponent(doc.subsection)}`;
@@ -74,10 +71,10 @@ export const getApiEndpoint = (doc: Document, apiUrl: string): string => {
   if (doc.doctype.toLowerCase() != 'cre') {
     var standardAPIPath = `${apiUrl}/${doc.doctype.toLowerCase()}/${doc.name}`;
     if (doc) {
-      if (doc.section) {
-        standardAPIPath += `/section/${encodeURIComponent(doc.section)}`;
-      } else if (doc.sectionID) {
+      if (doc.sectionID) {
         standardAPIPath += `/sectionid/${encodeURIComponent(doc.sectionID)}`;
+      } else if (doc.section) {
+        standardAPIPath += `/section/${encodeURIComponent(doc.section)}`;
       }
       if (doc.subsection) {
         standardAPIPath += `/subsection/${encodeURIComponent(doc.subsection)}`;
