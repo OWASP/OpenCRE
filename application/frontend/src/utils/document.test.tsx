@@ -111,11 +111,15 @@ describe('StandardSection route resolution with matching titles and distinct sec
       ],
     };
 
+    // Match backend web_main.py behavior: Flask parses query arg, then urllib.parse.unquote runs on sectionID.
     mockedAxios.get.mockImplementation(async (url: string) => {
-      if (url.includes('sectionID=inference%3A4')) {
+      const parsed = new URL(url, 'http://localhost');
+      const rawSectionID = parsed.searchParams.get('sectionID');
+      const sectionID = rawSectionID ? decodeURIComponent(rawSectionID) : null;
+      if (sectionID === 'inference:4') {
         return { data: { standards: [entryA], total_pages: 1 } };
       }
-      if (url.includes('sectionID=inference%3A9')) {
+      if (sectionID === 'inference:9') {
         return { data: { standards: [entryB], total_pages: 1 } };
       }
       return { data: { standards: [entryA, entryB], total_pages: 1 } };
