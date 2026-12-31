@@ -135,8 +135,14 @@ install-deps-typescript:
 
 install-deps: install-deps-python install-deps-typescript
 
+# Resolve the interpreter pinned in .python-version (e.g. 3.11.9 -> python3.11)
+# instead of blindly using whatever `python3` points to on the system.
+PINNED_PYTHON_MINOR := $(shell head -n 1 .python-version 2>/dev/null | cut -d. -f1,2)
+PYTHON_BIN ?= $(shell command -v python$(PINNED_PYTHON_MINOR) 2>/dev/null || command -v python3)
+
 install-python:
-	virtualenv -p python3 venv
+	@test -n "$(PYTHON_BIN)" || { echo "No Python interpreter found (looked for python$(PINNED_PYTHON_MINOR) and python3). Install Python $(PINNED_PYTHON_MINOR) (see .python-version) or set PYTHON_BIN explicitly, then retry."; exit 1; }
+	virtualenv -p $(PYTHON_BIN) venv
 	. ./venv/bin/activate &&\
 	make install-deps-python &&\
 	playwright install  # Python embeddings/scraping (prompt_client); NOT frontend e2e — keep when migrating to Cypress
