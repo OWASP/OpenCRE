@@ -86,6 +86,50 @@ class DropLegacyEmbeddingsColumnSqliteTest(unittest.TestCase):
             ).fetchone()
         self.assertEqual(tuple(row), ("x", "CRE", "[1.0]"))
 
+    def test_upgrade_backfills_missing_vec_and_preserves_existing(self):
+        with self.engine.begin() as conn:
+            conn.execute(
+                sa.text(
+                    "INSERT INTO embeddings (id, embeddings, doc_type, embedding_vec) "
+                    "VALUES "
+                    "('csv', '1.0,2.0', 'CRE', NULL), "
+                    "('bracketed', '[3.0,4.0]', 'CRE', ''), "
+                    "('keep', '5.0,6.0', 'CRE', '[9.0,10.0]')"
+                )
+            )
+
+        self._run(self.migration.upgrade)
+        self.assertNotIn("embeddings", self._columns())
+
+        with self.engine.begin() as conn:
+            rows = dict(
+                conn.execute(
+                    sa.text("SELECT id, embedding_vec FROM embeddings")
+                ).fetchall()
+            )
+        self.assertEqual(
+            rows,
+            {
+                "csv": "[1.0,2.0]",
+                "bracketed": "[3.0,4.0]",
+                "keep": "[9.0,10.0]",
+            },
+        )
+
+    def test_upgrade_aborts_if_row_remains_unconverted(self):
+        with self.engine.begin() as conn:
+            conn.execute(
+                sa.text(
+                    "INSERT INTO embeddings (id, embeddings, doc_type, embedding_vec) "
+                    "VALUES ('bad', '   ', 'CRE', NULL)"
+                )
+            )
+
+        with self.assertRaises(RuntimeError):
+            self._run(self.migration.upgrade)
+
+        self.assertIn("embeddings", self._columns())
+
     def test_upgrade_is_idempotent_and_downgrade_restores_column(self):
         self._run(self.migration.upgrade)
         self._run(self.migration.upgrade)
