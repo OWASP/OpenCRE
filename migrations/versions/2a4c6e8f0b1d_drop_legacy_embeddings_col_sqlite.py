@@ -75,11 +75,19 @@ def upgrade():
 
 
 def downgrade():
-    """Restore the legacy ``embeddings`` column on SQLite."""
-    if op.get_bind().dialect.name != "sqlite":
+    """Restore the legacy ``embeddings`` column on SQLite from ``embedding_vec``."""
+    conn = op.get_bind()
+    if conn.dialect.name != "sqlite":
         return
     if not _column_exists("embeddings", "embeddings"):
         with op.batch_alter_table("embeddings") as batch_op:
             batch_op.add_column(
                 sa.Column("embeddings", sa.String(), nullable=False, server_default="")
             )
+    if _column_exists("embeddings", "embedding_vec"):
+        conn.execute(sa.text("""
+                UPDATE embeddings
+                SET embeddings = trim(embedding_vec, '[]')
+                WHERE embedding_vec IS NOT NULL
+                  AND (embeddings IS NULL OR trim(embeddings) = '')
+                """))

@@ -130,6 +130,29 @@ class DropLegacyEmbeddingsColumnSqliteTest(unittest.TestCase):
 
         self.assertIn("embeddings", self._columns())
 
+    def test_downgrade_restores_legacy_csv_values(self):
+        with self.engine.begin() as conn:
+            conn.execute(
+                sa.text(
+                    "INSERT INTO embeddings (id, embeddings, doc_type, embedding_vec) "
+                    "VALUES ('a', '1.0,2.0', 'CRE', NULL), ('b', '3.0,4.0', 'CRE', '[3.0,4.0]')"
+                )
+            )
+
+        self._run(self.migration.upgrade)
+        self.assertNotIn("embeddings", self._columns())
+
+        self._run(self.migration.downgrade)
+        self.assertIn("embeddings", self._columns())
+
+        with self.engine.begin() as conn:
+            rows = dict(
+                conn.execute(
+                    sa.text("SELECT id, embeddings FROM embeddings")
+                ).fetchall()
+            )
+        self.assertEqual(rows, {"a": "1.0,2.0", "b": "3.0,4.0"})
+
     def test_upgrade_is_idempotent_and_downgrade_restores_column(self):
         self._run(self.migration.upgrade)
         self._run(self.migration.upgrade)
