@@ -143,5 +143,225 @@
       "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
       "split": "heldout"
     }
+  },
+  {
+    "section_id": "D3-ACH",
+    "section": "Application Configuration Hardening",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:ApplicationConfigurationHardening/",
+    "cre_ids": [
+      "233-748"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "aed8d564850636a61b98647e4eae84d39d3f4a165878ff96e06a88621d4064b6",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-SPP",
+    "section": "Strong Password Policy",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+    "cre_ids": [
+      "027-555",
+      "103-707",
+      "576-651"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "73a73d728966a2bf0f09fe778425cc42b4dd173ef9695f3f3f2db7d043be2149",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-OTP",
+    "section": "One-time Password",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:One-timePassword/",
+    "cre_ids": [
+      "404-126",
+      "101-217",
+      "168-186"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "289c80f23e5f6282c89a0d535cfbca485dcccad57ba6c8901b59c4c4649737dc",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-IRV",
+    "section": "Integer Range Validation",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:IntegerRangeValidation/",
+    "cre_ids": [
+      "482-771"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "d588fd97ffdcf9c4d9c7bcfeebaf8c8d32cfe8569a9118c514bd35979a349bb7",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-FMBV",
+    "section": "File Magic Byte Verification",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:FileMagicByteVerification/",
+    "cre_ids": [
+      "175-235"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "06de6f17812661c997f6900fbc6d5ceffebc06d225017c3728b888f3805d350a",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-UGPH",
+    "section": "User Group Permissions",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:UserGroupPermissions/",
+    "cre_ids": [
+      "801-310"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "71aeaf87799aa99d81e6c892c1b1cc76180633f9a3f3556a28c836994e621c9b",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-FE",
+    "section": "File Encryption",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+    "cre_ids": [
+      "400-007"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "c1ea9a260ef0c50a3750b55eeebdcc171bc6dfe41ada7c5defd8bb2d08ea6d35",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-MAN",
+    "section": "Message Authentication",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:MessageAuthentication/",
+    "cre_ids": [
+      "634-733"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "83ae137b4d34ba5749b9bc75091910fa9a1ac1d2ba831f85f2af30442655be5f",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-MENCR",
+    "section": "Message Encryption",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:MessageEncryption/",
+    "cre_ids": [
+      "435-702"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "892a58e66df3a75c31fa61b7f11534e0a11fd50b452664deaf47a5861ff77182",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-DLV",
+    "section": "Domain Logic Validation",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:DomainLogicValidation/",
+    "cre_ids": [
+      "660-867"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "754ec1f16bbf39effe8939b1ed971bee3697b1c2122d87381662a4b139d93085",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-SFCV",
+    "section": "Stack Frame Canary Validation",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:StackFrameCanaryValidation/",
+    "cre_ids": [
+      "314-131"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "4ab0d9ecba87e1fb288a3cb052665913f4ead7a8ded8008273fdcd241de1cb73",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-UBA",
+    "section": "User Behavior Analysis",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:UserBehaviorAnalysis/",
+    "cre_ids": [
+      "418-853"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "f4a53370b3aaba88e33069a11edc5b3084e7755b72e82a54eb3f9d09d9cd107d",
+      "cre_catalogue_snapshot_sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+      "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+      "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d",
+      "review_method": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "split": "heldout"
+    }
   }
 ]

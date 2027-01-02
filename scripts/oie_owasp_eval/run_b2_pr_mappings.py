@@ -97,7 +97,7 @@ HARNESSES: List[Dict[str, Any]] = [
 
 
 # D3FEND gold is activated only when independently reviewed canonical labels
-# exist. Candidate review manifests must not become scorable gold.
+# exist. The review manifest also tracks unscored rows separately.
 D3FEND_HARNESS: Dict[str, Any] = {
     "fixture_name": "d3fend",
     "gold_file": "d3fend.json",
@@ -336,6 +336,97 @@ def load_gold(harness: Dict[str, Any]) -> List[Dict[str, Any]]:
     return load_owasp_mapping_fixture(str(harness["fixture_name"]))
 
 
+def reviewed_no_match_rows(harness: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Explicitly reviewed empty labels are separate from canonical positive gold."""
+    if not harness.get("include_no_match"):
+        return []
+    manifest = json.loads((FIXTURES / "b2_review" / "d3fend.json").read_text())
+    rows = [
+        row
+        for row in manifest["rows"]
+        if row["status"] == "reviewed_no_match" and row["reviewed_cre_ids"] == []
+    ]
+    return rows
+
+
+def load_source_rows(harness: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Canonical positives, plus opt-in reviewed negatives for source ingestion."""
+    return load_gold(harness) + reviewed_no_match_rows(harness)
+
+
+def score_no_match_cases(
+    rows: Sequence[Dict[str, Any]], harvest: Sequence[Any], decisions: Sequence[Any]
+) -> Dict[str, Any]:
+    """Separate auto-link safety result; never count missing decisions as abstentions.
+
+    A reviewed empty-label section fails if any harvested chunk emits an
+    actual auto-link; succeeds at *escalation* only if every harvested chunk
+    receives a review-required decision. Missing/noise/error/dedup or malformed
+    decisions are unaligned, not correct no-match predictions.
+    """
+    details = []
+    counts = {"false_auto_link": 0, "review_only": 0, "unaligned": 0}
+    for row in rows:
+        sid = row["section_id"]
+        artifact = f"art:B2/d3fend:{sid}"
+        harvested = [item for item in harvest if item.artifact_id == artifact]
+        expected = {
+            item.payload.get("chunk_id")
+            for item in harvested
+            if isinstance(item.payload, dict) and item.payload.get("chunk_id")
+        }
+        # A malformed or duplicate persisted harvest row must not be counted
+        # as a successful abstention merely because its chunk id cannot join.
+        malformed = len(harvested) - len(expected)
+        matched = {
+            item.chunk_id: item
+            for item in decisions
+            if item.artifact_id == artifact and item.chunk_id in expected
+        }
+        linked = set()
+        review = set()
+        for cid, item in matched.items():
+            env = item.envelope if isinstance(item.envelope, dict) else {}
+            if (
+                item.status == "linked"
+                and env.get("status") == "linked"
+                and env.get("links")
+            ):
+                linked.add(cid)
+            elif (
+                item.status == "review_required"
+                and env.get("status") == "review_required"
+            ):
+                review.add(cid)
+        result = (
+            "false_auto_link"
+            if linked
+            else (
+                "review_only"
+                if expected and review == expected and not malformed
+                else "unaligned"
+            )
+        )
+        counts[result] += 1
+        details.append(
+            {
+                "section_id": sid,
+                "split": row["split"],
+                "outcome": result,
+                "harvested_chunks": len(harvested),
+                "auto_linked_chunks": len(linked),
+                "review_required_chunks": len(review),
+                "unresolved_chunks": len(expected - linked - review) + malformed,
+            }
+        )
+    return {
+        "definition": "Any auto-link is a false auto-link; all harvested chunks sent to human review is review-only escalation; missing/noise/error is unaligned. Suggested links are not auto-links.",
+        "total_reviewed_no_match": len(rows),
+        **counts,
+        "details": details,
+    }
+
+
 def top_k_cre_external_ids(
     envelope: Dict[str, Any],
     uuid_to_ext: Dict[str, str],
@@ -395,9 +486,14 @@ def refresh_source_headers(
     harnesses: Sequence[Dict[str, Any]],
 ) -> Dict[str, Any]:
     """Rewrite Standard/Version/Source/Section headers on existing source files."""
-    report: Dict[str, Any] = {"refreshed": 0, "skipped": 0, "errors": []}
+    report: Dict[str, Any] = {
+        "refreshed": 0,
+        "skipped": 0,
+        "errors": [],
+        "cache_only_errors": [],
+    }
     for harness in harnesses:
-        gold = load_gold(harness)
+        gold = load_source_rows(harness)
         dest_dir = SOURCES_DIR / source_stem(harness)
         for row in gold:
             sid = str(row.get("section_id") or "").strip()
@@ -414,6 +510,8 @@ def refresh_source_headers(
             except Exception as exc:  # noqa: BLE001
                 msg = f"{source_stem(harness)}:{sid}: {exc}"
                 report["errors"].append(msg)
+                if harness.get("cache_only"):
+                    report["cache_only_errors"].append(msg)
     return report
 
 
@@ -421,14 +519,20 @@ def ensure_sources(
     harnesses: Sequence[Dict[str, Any]], *, refresh_headers: bool = False
 ) -> Dict[str, Any]:
     """Download each gold row's hyperlink into b2_sources/<stem>/<section_id>.txt."""
-    report: Dict[str, Any] = {"files": 0, "errors": [], "refreshed": 0}
+    report: Dict[str, Any] = {
+        "files": 0,
+        "errors": [],
+        "refreshed": 0,
+        "cache_only_errors": [],
+    }
     SOURCES_DIR.mkdir(parents=True, exist_ok=True)
     if refresh_headers:
         hdr = refresh_source_headers(harnesses)
         report["refreshed"] = hdr["refreshed"]
         report["errors"].extend(hdr["errors"])
+        report["cache_only_errors"].extend(hdr["cache_only_errors"])
     for harness in harnesses:
-        gold = load_gold(harness)
+        gold = load_source_rows(harness)
         dest_dir = SOURCES_DIR / source_stem(harness)
         dest_dir.mkdir(parents=True, exist_ok=True)
         for row in gold:
@@ -441,9 +545,11 @@ def ensure_sources(
                 report["files"] += 1
                 continue
             if harness.get("cache_only"):
-                report["errors"].append(
+                msg = (
                     f"{gold_filename(harness)}:{sid}: missing/short pinned source cache"
                 )
+                report["errors"].append(msg)
+                report["cache_only_errors"].append(msg)
                 continue
             if harness.get("local_sources") and not href:
                 report["files"] += 1
@@ -509,14 +615,17 @@ def run_pipeline(
         summary = RunSummary(run_id=rid, dry_run=dry_run, repositories=0)
         all_records = []
         for harness in HARNESSES:
-            gold = load_gold(harness)
+            gold = load_source_rows(harness)
             summary.repositories += 1
             src_dir = SOURCES_DIR / source_stem(harness)
             for row in gold:
                 sid = str(row.get("section_id") or "").strip()
                 if not sid:
                     continue
-                if not (row.get("cre_ids") or []):
+                if (
+                    not (row.get("cre_ids") or [])
+                    and row.get("status") != "reviewed_no_match"
+                ):
                     continue
                 path = src_dir / f"{sid}.txt"
                 if not path.is_file():
@@ -550,7 +659,7 @@ def run_pipeline(
             summary.documents_emitted += sum(
                 1
                 for r in gold
-                if (r.get("cre_ids") or [])
+                if ((r.get("cre_ids") or []) or r.get("status") == "reviewed_no_match")
                 and (src_dir / f"{r['section_id']}.txt").is_file()
             )
         if dry_run:
@@ -626,7 +735,7 @@ def run_pipeline(
 def score_run(run_id: str, cache: str) -> Dict[str, Any]:
     from application import sqla
     from application.cmd.cre_main import db_connect
-    from application.database.db import CRE, DecisionQueueItem
+    from application.database.db import CRE, DecisionQueueItem, HarvestInput
 
     db_connect(cache)
     uuid_to_ext = {
@@ -718,7 +827,7 @@ def score_run(run_id: str, cache: str) -> Dict[str, Any]:
         s = bucket["scorable"]
         bucket["accuracy"] = round((bucket["hits"] / s) if s else 0.0, 4)
 
-    return {
+    report: Dict[str, Any] = {
         "run_id": run_id,
         "gate": "B2 PR JSON gold (section grain, ≥1 of union(rerank top-3 ∪ vector top-3) ∈ gold cre_ids)",
         "harnesses": [
@@ -740,9 +849,26 @@ def score_run(run_id: str, cache: str) -> Dict[str, Any]:
         "details": details,
     }
 
+    negative_rows = [
+        row for harness in HARNESSES for row in reviewed_no_match_rows(harness)
+    ]
+    if negative_rows:
+        harvest = (
+            sqla.session.query(HarvestInput).filter_by(pipeline_run_id=run_id).all()
+        )
+        report["d3fend_no_match"] = score_no_match_cases(
+            negative_rows, harvest, decisions
+        )
+    return report
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--include-d3fend-no-match",
+        action="store_true",
+        help="Include reviewed D3FEND empty-label rows and report separate auto-link safety outcomes.",
+    )
     parser.add_argument("--score-only", action="store_true")
     parser.add_argument("--run-id", default="")
     parser.add_argument(
@@ -807,8 +933,10 @@ def main() -> int:
     exclude_fixtures = {
         str(s).strip() for s in (args.exclude_fixtures or []) if str(s).strip()
     }
-    # Opt in to the candidate family until the reviewed canonical fixture exists.
-    # Never make a draft review manifest part of the default evaluation.
+    # Opt in to D3FEND only when the reviewed canonical fixture exists.
+    # The review manifest is not canonical evaluation gold.
+    if args.include_d3fend_no_match and "d3fend" not in only_fixtures:
+        parser.error("--include-d3fend-no-match requires --only-fixtures d3fend")
     if "d3fend" in only_fixtures:
         if not (
             ROOT
@@ -823,7 +951,9 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        HARNESSES.append(D3FEND_HARNESS)
+        HARNESSES.append(
+            {**D3FEND_HARNESS, "include_no_match": args.include_d3fend_no_match}
+        )
     if only_fixtures:
         HARNESSES[:] = [
             h
@@ -879,7 +1009,7 @@ def main() -> int:
             HARNESSES, refresh_headers=args.refresh_source_headers
         )
         print(json.dumps(src_report, indent=2), flush=True)
-        if any(h.get("cache_only") for h in HARNESSES) and src_report["errors"]:
+        if src_report["cache_only_errors"]:
             return 2
         run_id = args.run_id or (
             "orch-b2-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

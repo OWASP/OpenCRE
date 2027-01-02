@@ -1,0 +1,9 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-FMBV
+Section: File Magic Byte Verification
+Section-ID: D3-FMBV
+Utilizing the magic number to verify the file
+
+## How it works
+
+Many file formats use magic numbers to identify a file format or protocol. Verifying that the magic number matches the expected value of its declared format is a simple way of verifying the file format.

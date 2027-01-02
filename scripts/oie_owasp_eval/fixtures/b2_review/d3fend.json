@@ -1,7 +1,7 @@
 {
   "ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
   "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
-  "status": "reviewed pilot; baseline not run",
+  "status": "30 complete human-confirmed review rows; 2 previous source-incomplete rows deferred; original nine-positive summary-off baseline measured separately; expanded and source-complete summary/dual-index baselines unmeasured",
   "rows": [
     {
       "section_id": "D3-AL",
@@ -218,6 +218,722 @@
       "reason": "Media protection explicitly links MP-6 Media Sanitization in pinned CRE catalogue. Source describes securely erasing data before media reuse/disposal; not a crosswalk join.",
       "confidence": "medium",
       "source_sha256": "703eed03cbf429c6d30adf1385f8877a4dd0c978ad35286fdd81ad42c2a676ab"
+    },
+    {
+      "section_id": "D3-ACH",
+      "section": "Application Configuration Hardening",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:ApplicationConfigurationHardening/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "233-748"
+      ],
+      "cre_links": [
+        {
+          "id": "233-748",
+          "name": "Configuration hardening",
+          "url": "https://opencre.org/cre/233-748"
+        }
+      ],
+      "reason": "Retain 233-748: direct configuration-hardening objective; not just arbitrary configuration.",
+      "confidence": "high",
+      "source_sha256": "aed8d564850636a61b98647e4eae84d39d3f4a165878ff96e06a88621d4064b6",
+      "source_bytes": 413,
+      "source_file": "source/D3-ACH.txt",
+      "initial_ai_proposed_cre_ids": [
+        "233-748"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "233-748"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Modifying an application's configuration to reduce its attack surface.",
+        "Application configuration settings can be configured to limit the permissions on an application or disable certain vulnerable application features."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": true,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-SPP",
+      "section": "Strong Password Policy",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "027-555",
+        "103-707",
+        "576-651"
+      ],
+      "cre_links": [
+        {
+          "id": "027-555",
+          "name": "Enforce user passwords are of sufficient minimum length",
+          "url": "https://opencre.org/cre/027-555"
+        },
+        {
+          "id": "103-707",
+          "name": "Allow unicode in passwords",
+          "url": "https://opencre.org/cre/103-707"
+        },
+        {
+          "id": "576-651",
+          "name": "Validate new passwords are not in commonly breached passwords list",
+          "url": "https://opencre.org/cre/576-651"
+        }
+      ],
+      "reason": "Retain all three IDs: article separately states password length, Unicode support and compromised-password screening.",
+      "confidence": "high",
+      "source_sha256": "73a73d728966a2bf0f09fe778425cc42b4dd173ef9695f3f3f2db7d043be2149",
+      "source_bytes": 468,
+      "source_file": "source/D3-SPP.txt",
+      "initial_ai_proposed_cre_ids": [
+        "027-555",
+        "103-707",
+        "576-651"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "027-555",
+        "103-707",
+        "576-651"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Password strength guidelines include increasing password length, permitting passwords that contain ASCII or Unicode characters, and requiring systems to screen new passwords against lists of commonly used or compromised passwords."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-OTP",
+      "section": "One-time Password",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:One-timePassword/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "404-126",
+        "101-217",
+        "168-186"
+      ],
+      "cre_links": [
+        {
+          "id": "404-126",
+          "name": "Use time-based OTP only once",
+          "url": "https://opencre.org/cre/404-126"
+        },
+        {
+          "id": "101-217",
+          "name": "Use lookup secrets only once",
+          "url": "https://opencre.org/cre/101-217"
+        },
+        {
+          "id": "168-186",
+          "name": "Use out of band authentication requests, codes or tokens only once",
+          "url": "https://opencre.org/cre/168-186"
+        }
+      ],
+      "reason": "Retain all three single-use requirements for the article's time-based, pre-issued lookup and out-of-band variants. They are related variants, not a claim all must be implemented for every OTP.",
+      "confidence": "medium",
+      "source_sha256": "289c80f23e5f6282c89a0d535cfbca485dcccad57ba6c8901b59c4c4649737dc",
+      "source_bytes": 1334,
+      "source_file": "source/D3-OTP.txt",
+      "initial_ai_proposed_cre_ids": [
+        "404-126",
+        "101-217",
+        "168-186"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "404-126",
+        "101-217",
+        "168-186"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "A one-time password is valid for only one user authentication.",
+        "The one-time password may be from a list provided in advance, sent via a channel such as SMS or HTTPS to an app, or a generated token.",
+        "In the case of a physical token which generates one-time passwords incrementally based on time elapsed, that token device need not be connected to the internet."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-IRV",
+      "section": "Integer Range Validation",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:IntegerRangeValidation/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "482-771"
+      ],
+      "cre_links": [
+        {
+          "id": "482-771",
+          "name": "Check boundaries against integer overflow weaknesses",
+          "url": "https://opencre.org/cre/482-771"
+        }
+      ],
+      "reason": "Retain 482-771: integer bounds directly prevent overflow, specifically called out in source.",
+      "confidence": "high",
+      "source_sha256": "d588fd97ffdcf9c4d9c7bcfeebaf8c8d32cfe8569a9118c514bd35979a349bb7",
+      "source_bytes": 675,
+      "source_file": "source/D3-IRV.txt",
+      "initial_ai_proposed_cre_ids": [
+        "482-771"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "482-771"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Checking the value of an integer to ensure it is in a valid range helps prevent integer overflow, wraparound, and logical errors."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-DE",
+      "section": "Decoy Environment",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:DecoyEnvironment/",
+      "split": "development",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: no title in the 522 catalogue names deception, decoys or honeypots.",
+      "confidence": "high",
+      "source_sha256": "ba81ab33117defdc5d45754b8a3563f0c18b76a0be1bc7a0504785100070cfa3",
+      "source_bytes": 434,
+      "source_file": "source/D3-DE.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "A Decoy Environment comprises hosts and networks for the purposes of deceiving an attacker.",
+        "Systems in a decoy environment are typically configured so that some detectable means of communication does not have any legitimate business purpose."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": true,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-EMH",
+      "section": "Electromagnetic Radiation Hardening",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:ElectromagneticRadiationHardening/",
+      "split": "development",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: physical and material protection against electromagnetic interference or threats is more specific than general facilities/environment management.",
+      "confidence": "medium",
+      "source_sha256": "954993c47f00258b49f7ea8063fcf969f7e78e28960751f96f71512510894db0",
+      "source_bytes": 2297,
+      "source_file": "source/D3-EMH.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "The application of physical and material-level design measures to electronic systems, components, or facilities to reduce their susceptibility to damage or disruption from electromagnetic threats.",
+        "EM hardening operates on the principle of controlling the coupling path between an electromagnetic threat and the sensitive electronics it could affect."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-FMBV",
+      "section": "File Magic Byte Verification",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:FileMagicByteVerification/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "175-235"
+      ],
+      "cre_links": [
+        {
+          "id": "175-235",
+          "name": "Validate file type of data from untrusted sources",
+          "url": "https://opencre.org/cre/175-235"
+        }
+      ],
+      "reason": "Retain 175-235: direct file-type verification mechanism. The source is not restricted to untrusted files, but it is applicable to that CRE objective.",
+      "confidence": "high",
+      "source_sha256": "06de6f17812661c997f6900fbc6d5ceffebc06d225017c3728b888f3805d350a",
+      "source_bytes": 267,
+      "source_file": "source/D3-FMBV.txt",
+      "initial_ai_proposed_cre_ids": [
+        "175-235"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "175-235"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Verifying that the magic number matches the expected value of its declared format is a simple way of verifying the file format."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-UGPH",
+      "section": "User Group Permissions",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:UserGroupPermissions/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "801-310"
+      ],
+      "cre_links": [
+        {
+          "id": "801-310",
+          "name": "Use ABAC/FBAC on data/feature level, even when using RBAC for permissions",
+          "url": "https://opencre.org/cre/801-310"
+        }
+      ],
+      "reason": "Retain 801-310: the exact definition is ABAC, not merely RBAC/group membership. Although the ontology's last KB sentence is grammatically truncated, the definition and complete first sentence give sufficient direct evidence; do not claim an editorially perfect article.",
+      "confidence": "high",
+      "source_sha256": "71aeaf87799aa99d81e6c892c1b1cc76180633f9a3f3556a28c836994e621c9b",
+      "source_bytes": 445,
+      "source_file": "source/D3-UGPH.txt",
+      "initial_ai_proposed_cre_ids": [
+        "801-310"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "801-310"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Access control where access is determined based on attributes associated with users and the objects being accessed.",
+        "Access is determined based on the attributes associated with subjects (requesters) and the objects being accessed."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-FE",
+      "section": "File Encryption",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "400-007"
+      ],
+      "cre_links": [
+        {
+          "id": "400-007",
+          "name": "Encrypt data at rest",
+          "url": "https://opencre.org/cre/400-007"
+        }
+      ],
+      "reason": "Retain 400-007: encrypting stored files is a concrete realization of encrypt-data-at-rest. The source does not establish integrity protection or a particular storage medium.",
+      "confidence": "medium",
+      "source_sha256": "c1ea9a260ef0c50a3750b55eeebdcc171bc6dfe41ada7c5defd8bb2d08ea6d35",
+      "source_bytes": 1214,
+      "source_file": "source/D3-FE.txt",
+      "initial_ai_proposed_cre_ids": [
+        "400-007"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "400-007"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Encrypting a file using a cryptographic key.",
+        "Files are encrypted using either a single key for both encryption and decryption or separate keys."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-MAN",
+      "section": "Message Authentication",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:MessageAuthentication/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "634-733"
+      ],
+      "cre_links": [
+        {
+          "id": "634-733",
+          "name": "Communication authentication",
+          "url": "https://opencre.org/cre/634-733"
+        }
+      ],
+      "reason": "Changed from 426-842 to 634-733, explicitly confirmed by Manik: the technique authenticates sender/message integrity; it does not impose distinct verification of BOTH headers and payload. The category Communication authentication is a closer semantic fit. Actual historical graph places 426-842 under Communication encryption, not under 634-733.",
+      "confidence": "medium",
+      "source_sha256": "83ae137b4d34ba5749b9bc75091910fa9a1ac1d2ba831f85f2af30442655be5f",
+      "source_bytes": 1969,
+      "source_file": "source/D3-MAN.txt",
+      "initial_ai_proposed_cre_ids": [
+        "426-842"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "426-842"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Authenticating the sender of a message and ensuring message integrity.",
+        "The recipient receives the message with the appended tag, and a MAC verification algorithm is run using the symmetric key to verify the message came from the stated sender and ensure the message has not been tampered with."
+      ],
+      "bridge_reaches_exact_control": true,
+      "bridge_reaches_base_control": true,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence.",
+      "semantic_correction": {
+        "from": [
+          "426-842"
+        ],
+        "to": [
+          "634-733"
+        ],
+        "confirmed_by": "Manik (explicitly confirmed in follow-up)",
+        "reason": "Header-specific authenticity constraint is not established by the source; Communication authentication is direct semantic match, not a claimed graph-parent relationship."
+      }
+    },
+    {
+      "section_id": "D3-MENCR",
+      "section": "Message Encryption",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:MessageEncryption/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "435-702"
+      ],
+      "cre_links": [
+        {
+          "id": "435-702",
+          "name": "Communication encryption",
+          "url": "https://opencre.org/cre/435-702"
+        }
+      ],
+      "reason": "Retain 435-702: encrypted sender-to-recipient content directly fits communication encryption; no claim all transport channels are encrypted.",
+      "confidence": "medium",
+      "source_sha256": "892a58e66df3a75c31fa61b7f11534e0a11fd50b452664deaf47a5861ff77182",
+      "source_bytes": 1409,
+      "source_file": "source/D3-MENCR.txt",
+      "initial_ai_proposed_cre_ids": [
+        "435-702"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "435-702"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Encrypting a message body using a cryptographic key.",
+        "The sender encrypts messages using the recipient's public key and the receipt decrypts the message using their private key."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-DLV",
+      "section": "Domain Logic Validation",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:DomainLogicValidation/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "660-867"
+      ],
+      "cre_links": [
+        {
+          "id": "660-867",
+          "name": "Implement business logic limits against identified business risks",
+          "url": "https://opencre.org/cre/660-867"
+        }
+      ],
+      "reason": "Retain 660-867: checks against business-domain limits directly support the risk-based business-logic requirement; the technique is implementation-specific rather than full program governance.",
+      "confidence": "medium",
+      "source_sha256": "754ec1f16bbf39effe8939b1ed971bee3697b1c2122d87381662a4b139d93085",
+      "source_bytes": 211,
+      "source_file": "source/D3-DLV.txt",
+      "initial_ai_proposed_cre_ids": [
+        "660-867"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "660-867"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Validation of variable state in the context of the domain application.",
+        "Validates the type, value, and/or range of an variable taking into context the current application in the business domain."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-SFCV",
+      "section": "Stack Frame Canary Validation",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:StackFrameCanaryValidation/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "314-131"
+      ],
+      "cre_links": [
+        {
+          "id": "314-131",
+          "name": "Use features in compile and build tools for executable security",
+          "url": "https://opencre.org/cre/314-131"
+        }
+      ],
+      "reason": "Retain 314-131: compiler-enabled canary instrumentation is directly a build/executable-security feature. The alternative binary-patching route is also possible; do not claim compile-time is exclusive.",
+      "confidence": "medium",
+      "source_sha256": "4ab0d9ecba87e1fb288a3cb052665913f4ead7a8ded8008273fdcd241de1cb73",
+      "source_bytes": 3567,
+      "source_file": "source/D3-SFCV.txt",
+      "initial_ai_proposed_cre_ids": [
+        "314-131"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "314-131"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Comparing a value stored in a stack frame with a known good value in order to prevent or detect a memory segment overwrite.",
+        "This defense must be applied at compile-time, or via a patch to the program binary."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-UBA",
+      "section": "User Behavior Analysis",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:UserBehaviorAnalysis/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "418-853"
+      ],
+      "cre_links": [
+        {
+          "id": "418-853",
+          "name": "Monitor unusual activities on system",
+          "url": "https://opencre.org/cre/418-853"
+        }
+      ],
+      "reason": "Retain 418-853: abnormal user patterns are unusual activities; source describes monitoring/detection, not mandated automatic prevention or alert settings.",
+      "confidence": "medium",
+      "source_sha256": "f4a53370b3aaba88e33069a11edc5b3084e7755b72e82a54eb3f9d09d9cd107d",
+      "source_bytes": 974,
+      "source_file": "source/D3-UBA.txt",
+      "initial_ai_proposed_cre_ids": [
+        "418-853"
+      ],
+      "human_reviewed_initial_cre_ids": [
+        "418-853"
+      ],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Some techniques monitor patterns of human behavior and then apply algorithms and to identify patterns such as repeated login attempts from a single IP address or large file downloads, or abnormal accesses."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": true,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-FC",
+      "section": "File Carving",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:FileCarving/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: forensic reconstruction/extraction from captured packets is absent as a catalogue title.",
+      "confidence": "high",
+      "source_sha256": "bc39407873f289afb711512ebf43c43eb5956c7a62f6dd81e6424cdf67aae34a",
+      "source_bytes": 1176,
+      "source_file": "source/D3-FC.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Identifying and extracting files from network application protocols through the use of network stream reassembly software.",
+        "Once the stream is reassembled pattern matching is applied to determine if it contains a file of interest."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-DNSCE",
+      "section": "DNS Cache Eviction",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:DNSCacheEviction/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: the current catalogue contains secure DNS and cache-protection topics but nothing prescribes evicting resolver cache entries after poisoning.",
+      "confidence": "high",
+      "source_sha256": "33357f84d233d2a4c2312fb82d70c83ec809ec82f508ae95d6f75019d43b47e3",
+      "source_bytes": 447,
+      "source_file": "source/D3-DNSCE.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Flushing DNS to clear any IP addresses or other DNS records from the cache.",
+        "This can help remediate DNS Cache Poisoning attacks, which is a type of cyber attack where corrupted DNS data is inserted into the cache, causing redirects to malicious websites."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-NPC",
+      "section": "Null Pointer Checking",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:NullPointerChecking/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: the exact manual dereference check is not the same as generally memory-safe functions or build features.",
+      "confidence": "medium",
+      "source_sha256": "1b6f9b898971b2074cc15e32cecf80df00561028d4aeffa9f2585817b754918d",
+      "source_bytes": 425,
+      "source_file": "source/D3-NPC.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Checking if a pointer is NULL.",
+        "Programmatically checking if a pointer is NULL before use."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-DRT",
+      "section": "Domain Registration Takedown",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:DomainRegistrationTakedown/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: registrar-led suspension of a malicious registration is distinct from securing an organization's DNS entries or incident-response governance.",
+      "confidence": "high",
+      "source_sha256": "5240698c5f0846d48330f29e676f994f2ff240ea6b1ce3e368d726729f5e69b4",
+      "source_bytes": 1693,
+      "source_file": "source/D3-DRT.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "The process of performing a takedown of the attacker's domain registration infrastructure.",
+        "Formal takedown processes should be initiated to suspend or disable the normal function of the domain name."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-ER",
+      "section": "Email Removal",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:EmailRemoval/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: malicious email deletion from mail storage has no direct title in the catalogue; data deletion or malware scanning have different scope and purpose.",
+      "confidence": "medium",
+      "source_sha256": "7c76848518637d5677441a7783b3739d4cdf053b26e77674c93154515a650c48",
+      "source_bytes": 977,
+      "source_file": "source/D3-ER.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "The email removal technique deletes email files from system storage.",
+        "Email removal is a technique that can be used to prevent a user from executing malware or responding to phishing attempts."
+      ],
+      "bridge_reaches_exact_control": false,
+      "bridge_reaches_base_control": false,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
+    },
+    {
+      "section_id": "D3-ITF",
+      "section": "Inbound Traffic Filtering",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:InboundTrafficFiltering/",
+      "split": "heldout",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "Retain no-match: no CRE title requires directional network-level inbound traffic filtering, firewalls or packet ACLs; network-defense goals and isolation are plausible related but not explicit filter-policy requirements.",
+      "confidence": "medium",
+      "source_sha256": "50760286428f825703450d276e1ea0fa57227dd75b5b93669d00f00459ab5d1b",
+      "source_bytes": 1265,
+      "source_file": "source/D3-ITF.txt",
+      "initial_ai_proposed_cre_ids": [],
+      "human_reviewed_initial_cre_ids": [],
+      "reviewed_by": "Manik (contributor, self-reported confirmation)",
+      "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+      "review_method": "AI-assisted proposal and critical QA, human-confirmed",
+      "source_evidence": [
+        "Restricting network traffic originating from untrusted networks destined towards a private host or enclave.",
+        "Filtering policies are developed by administrators to meet business requirements and limit connectivity."
+      ],
+      "bridge_reaches_exact_control": true,
+      "bridge_reaches_base_control": true,
+      "bridge_note": "Crosswalk used solely as a selection stratum; not gold label evidence."
     }
-  ]
+  ],
+  "prior_original_manifest_sha256": "54db434023f5bbe4528c5f99ef356866f9c51829489f864d5108c2794eaaa9bf",
+  "prior_original_canonical_sha256": "ee22d5554ae4b9edcdd6092c8c014ab0904c1298a0ff7a24ae7e694f653eb7f0",
+  "candidate_manifest_sha256": "235bc3e06036a44599a5622e1909288571d607467117f1c73d4b5fcb15288384",
+  "expanded_cre_catalogue_snapshot": {
+    "count": 522,
+    "sha256": "1e367bf5b7fa143bf2e4c658f52decc364cfc229d42258b3cb284c9f5f430644",
+    "public_graph_backup_sha256": "a9a67094df97ad2b0d75a7175561680b145fe95d7b3d0f11c94742e61752ad21",
+    "staging_code_commit": "de6b1fb88c128a3eb37a216f05784839e59cf73d"
+  },
+  "review_record": "AI-assisted candidate proposals; Manik (contributor) stated he personally reviewed and confirmed the 20 rows, and separately confirmed the single D3-MAN semantic correction. A second AI critical review checked the pinned source and complete public CRE catalogue. No mapper outputs or result-based tuning were used.",
+  "critical_review_correction_count": 1,
+  "crosswalk_selection_method": "For each D3-ID, exact/base NIST SP800-53 control ID(s) compared with 300 linked public graph NIST controls; no CRE IDs derived from this join.",
+  "crosswalk_sha256": "a14a7499292e9a24f4045409fe4c55576752aea2ca82bdb17a995a4a1aabe4bb"
 }

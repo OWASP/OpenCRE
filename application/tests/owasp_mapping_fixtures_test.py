@@ -131,6 +131,27 @@ class TestOwaspMappingFixtures(unittest.TestCase):
             set(gold),
             {row["section_id"] for row in rows if row["status"] == "reviewed_match"},
         )
+        for split, matches, no_matches in (
+            ("development", 6, 3),
+            ("heldout", 15, 6),
+        ):
+            self.assertEqual(
+                sum(
+                    r["split"] == split and r["status"] == "reviewed_match"
+                    for r in rows
+                ),
+                matches,
+            )
+            self.assertEqual(
+                sum(
+                    r["split"] == split and r["status"] == "reviewed_no_match"
+                    for r in rows
+                ),
+                no_matches,
+            )
+        self.assertEqual(
+            sum(r["status"] == "deferred_incomplete_source" for r in rows), 2
+        )
         for row in rows:
             sid = row["section_id"]
             source = fixtures / "b2_sources" / "d3fend" / f"{sid}.txt"
@@ -158,9 +179,32 @@ class TestOwaspMappingFixtures(unittest.TestCase):
                     self.assertNotIn(sid, gold)
                 else:
                     self.assertEqual(gold[sid]["cre_ids"], row["reviewed_cre_ids"])
+                    provenance = gold[sid]["gold_provenance"]
+                    self.assertEqual(provenance["split"], row["split"])
+                    self.assertEqual(provenance["source_sha256"], row["source_sha256"])
                     self.assertEqual(
-                        gold[sid]["gold_provenance"]["split"], row["split"]
+                        provenance["source_ontology_commit"],
+                        manifest["ontology_commit"],
                     )
+                    if "review_record" in row:
+                        snapshot = manifest["expanded_cre_catalogue_snapshot"]
+                        self.assertEqual(
+                            provenance["cre_catalogue_snapshot_sha256"],
+                            snapshot["sha256"],
+                        )
+                        self.assertEqual(
+                            provenance["public_graph_backup_sha256"],
+                            snapshot["public_graph_backup_sha256"],
+                        )
+                        self.assertEqual(
+                            provenance["staging_code_commit"],
+                            snapshot["staging_code_commit"],
+                        )
+                    else:
+                        self.assertEqual(
+                            provenance["cre_catalogue_snapshot_commit"],
+                            manifest["cre_catalogue_snapshot_commit"],
+                        )
 
     def test_k8s_2025_uses_per_item_owasp_hyperlinks(self) -> None:
         # Data from #953 (Bornunique911): section pages, not the family homepage.
