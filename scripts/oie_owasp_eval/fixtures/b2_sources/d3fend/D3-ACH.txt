@@ -1,0 +1,10 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-ACH
+Section: Application Configuration Hardening
+Section-ID: D3-ACH
+Modifying an application's configuration to reduce its attack surface.
+
+## How it works
+Application configuration settings can be configured to limit the permissions on an application or disable certain vulnerable application features.
+
+Hardening an application's configuration involves analyzing not only the application but also the environment in which the application is run in for potential vulnerabilities.

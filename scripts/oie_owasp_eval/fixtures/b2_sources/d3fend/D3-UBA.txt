@@ -1,0 +1,11 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-UBA
+Section: User Behavior Analysis
+Section-ID: D3-UBA
+User behavior analytics ("UBA") as defined by Gartner, is a cybersecurity process about detection of insider threats, targeted attacks, and financial fraud. UBA solutions look at patterns of human behavior, and then apply algorithms and statistical analysis to detect meaningful anomalies from those patterns-anomalies that indicate potential threats.' Instead of tracking devices or security events, UBA tracks a system's users. Big data platforms are increasing UBA functionality by allowing them to analyze petabytes worth of data to detect insider threats and advanced persistent threats.
+
+## Technique Overview
+
+Some techniques monitor patterns of human behavior and then apply algorithms and to identify patterns such as repeated login attempts from a single IP address or large file downloads, or abnormal accesses.
+
+Other techniques may have explicit or rigid definitions of "bad behavior" which are then matched against instances in a computer network environment.

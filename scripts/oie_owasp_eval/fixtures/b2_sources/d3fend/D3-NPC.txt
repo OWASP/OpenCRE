@@ -1,0 +1,14 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-NPC
+Section: Null Pointer Checking
+Section-ID: D3-NPC
+Checking if a pointer is NULL.
+
+
+## How it Works
+Programmatically checking if a pointer is NULL before use.
+
+## Considerations
+* Pointers should be checked prior to use after they have, or may have been modified.
+* Note that it may vary by circumstance whether the caller, or callee is responsible for checking if a pointer is NULL.
+* Note: This resource should not be considered a definitive or exhaustive coding guideline.

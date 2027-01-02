@@ -1,0 +1,11 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-DNSCE
+Section: DNS Cache Eviction
+Section-ID: D3-DNSCE
+Flushing DNS to clear any IP addresses or other DNS records from the cache.
+
+# How it works
+
+Flushing the DNS Cache will clear the IP addresses of websites you have visited recently. This can help remediate DNS Cache Poisoning attacks, which is a type of cyber attack where corrupted DNS data is inserted into the cache, causing redirects to malicious websites.
+
+On windows, the DNS cache can be wiped by issuing the command `ipconfig /flushdns`.

@@ -1,0 +1,8 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-DLV
+Section: Domain Logic Validation
+Section-ID: D3-DLV
+Validation of variable state in the context of the domain application.
+
+## How it works
+Validates the type, value, and/or range of an variable taking into context the current application in the business domain.

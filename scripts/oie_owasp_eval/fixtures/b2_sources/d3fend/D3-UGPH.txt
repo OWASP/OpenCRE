@@ -1,0 +1,9 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-UGPH
+Section: User Group Permissions
+Section-ID: D3-UGPH
+Access control where access is determined based on attributes associated with users and the objects being accessed. 
+
+## How it works
+
+Access is determined based on the attributes associated with subjects (requesters) and the objects being accessed. Each object and subject has a set of associated attributes, such as location, time of creation, and access rights. Access to an object is authorized or denied depending on whether the required. 
