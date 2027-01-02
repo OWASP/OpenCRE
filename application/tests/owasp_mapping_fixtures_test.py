@@ -2,13 +2,16 @@ from cre_logging import get_logger
 
 logger = get_logger(__name__)
 
+import hashlib
+import json
 import re
 import unittest
+from pathlib import Path
 
 from application.utils import mapping_fixtures
 
-
 EXPECTED_FIXTURES = {
+    "d3fend.json",
     "nist_800_53_v5.json",
     "owasp_aisvs_1_0.json",
     "owasp_api_top10_2023.json",
@@ -101,6 +104,63 @@ class TestOwaspMappingFixtures(unittest.TestCase):
         llm01 = next(e for e in entries if e["section_id"] == "LLM01")
         self.assertEqual(set(llm01["cre_ids"]), {"012-625", "686-110"})
         self.assertTrue(set(llm01["cre_ids"]) <= hub_ai)
+
+    def test_d3fend_evaluation_fixture_has_source_and_split(self) -> None:
+        rows = mapping_fixtures.load_owasp_mapping_fixture("d3fend")
+        self.assertTrue(rows)
+        splits = set()
+        for row in rows:
+            provenance = row["gold_provenance"]
+            self.assertEqual("manual_review", provenance["kind"])
+            self.assertRegex(provenance["source_sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(row["cre_ids"])
+            splits.add(provenance["split"])
+        self.assertEqual({"development", "heldout"}, splits)
+
+    def test_d3fend_review_manifest_matches_gold_and_source_cache(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        fixtures = root / "scripts" / "oie_owasp_eval" / "fixtures"
+        manifest = json.loads((fixtures / "b2_review" / "d3fend.json").read_text())
+        rows = manifest["rows"]
+        gold = {
+            row["section_id"]: row
+            for row in mapping_fixtures.load_owasp_mapping_fixture("d3fend")
+        }
+        self.assertEqual(len(rows), len({row["section_id"] for row in rows}))
+        self.assertEqual(
+            set(gold),
+            {row["section_id"] for row in rows if row["status"] == "reviewed_match"},
+        )
+        for row in rows:
+            sid = row["section_id"]
+            source = fixtures / "b2_sources" / "d3fend" / f"{sid}.txt"
+            with self.subTest(section=sid):
+                if row["status"] == "deferred_incomplete_source":
+                    self.assertIsNone(row["reviewed_cre_ids"])
+                    self.assertFalse(source.exists())
+                    continue
+                raw = source.read_text()
+                # B2 metadata header is generated; verify the original body.
+                lines = raw.splitlines()
+                while lines and (
+                    not lines[0]
+                    or re.match(
+                        r"^(Standard|Version|Source|Section-ID|Section)\s*:", lines[0]
+                    )
+                ):
+                    lines.pop(0)
+                body = "\n".join(lines) + "\n"
+                self.assertEqual(
+                    row["source_sha256"], hashlib.sha256(body.encode()).hexdigest()
+                )
+                if row["status"] == "reviewed_no_match":
+                    self.assertEqual([], row["reviewed_cre_ids"])
+                    self.assertNotIn(sid, gold)
+                else:
+                    self.assertEqual(gold[sid]["cre_ids"], row["reviewed_cre_ids"])
+                    self.assertEqual(
+                        gold[sid]["gold_provenance"]["split"], row["split"]
+                    )
 
     def test_k8s_2025_uses_per_item_owasp_hyperlinks(self) -> None:
         # Data from #953 (Bornunique911): section pages, not the family homepage.

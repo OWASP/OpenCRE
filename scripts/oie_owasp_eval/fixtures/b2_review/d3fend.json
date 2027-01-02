@@ -1,0 +1,223 @@
+{
+  "ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+  "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+  "status": "reviewed pilot; baseline not run",
+  "rows": [
+    {
+      "section_id": "D3-AL",
+      "section": "Account Locking",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:AccountLocking/",
+      "split": "development",
+      "status": "reviewed_no_match",
+      "reviewed_cre_ids": [],
+      "cre_links": [],
+      "reason": "No match: administratively and temporarily disabling accounts differs from generic user management and excessive-authentication soft lockouts.",
+      "confidence": "medium",
+      "source_sha256": "8597061c3f9f3ea98198a5fa03da67209e5eed4d73889d59088c97c9eb5c0bee"
+    },
+    {
+      "section_id": "D3-MFA",
+      "section": "Multi-factor Authentication",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "524-446"
+      ],
+      "cre_links": [
+        {
+          "id": "524-446",
+          "name": "Mandate using multi factor authentication",
+          "url": "https://opencre.org/cre/524-446"
+        }
+      ],
+      "reason": "Direct: requires multiple factors; CRE mandates MFA.",
+      "confidence": "high",
+      "source_sha256": "73b319a953941b55669b99a1ffbf903a4bf0313fa7eaf1b9c8cbab22609eb05e"
+    },
+    {
+      "section_id": "D3-SU",
+      "section": "Software Update",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/",
+      "split": "development",
+      "status": "deferred_incomplete_source",
+      "reviewed_cre_ids": null,
+      "source_sha256": "e1aee1e10adfc4aa5218febfc92c3f6aa093df3110979967d7874213b2a54bff"
+    },
+    {
+      "section_id": "D3-EAL",
+      "section": "Executable Allowlisting",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "split": "development",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "307-507"
+      ],
+      "cre_links": [
+        {
+          "id": "307-507",
+          "name": "Allow only trusted sources both build time and runtime; therefore perform integrity checks on all resources and code",
+          "url": "https://opencre.org/cre/307-507"
+        }
+      ],
+      "reason": "ASVS V10.3.2 linked to CRE covers signing and untrusted code execution; source authenticates files before loading/executing.",
+      "confidence": "high",
+      "source_sha256": "4a406f11c74a82556f7234ac8b5d76cc5ca2ab18ee0f0c9ff477c4258cb003b8"
+    },
+    {
+      "section_id": "D3-ANET",
+      "section": "Authentication Event Thresholding",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:AuthenticationEventThresholding/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "725-682",
+        "418-853"
+      ],
+      "cre_links": [
+        {
+          "id": "725-682",
+          "name": "Enable configurable alert against usage anomalies",
+          "url": "https://opencre.org/cre/725-682"
+        },
+        {
+          "id": "418-853",
+          "name": "Monitor unusual activities on system",
+          "url": "https://opencre.org/cre/418-853"
+        }
+      ],
+      "reason": "ASVS V11.1.8 configurable alerts and V11.1.7 unusual activity monitoring overlap threshold-based baseline and alerts.",
+      "confidence": "medium",
+      "source_sha256": "7a4aff940cb85e82cf3de501788391e64d8d5d7a99389fdf2fb86f425d4a2017"
+    },
+    {
+      "section_id": "D3-RFS",
+      "section": "RF Shielding",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:RFShielding/",
+      "split": "heldout",
+      "status": "deferred_incomplete_source",
+      "reviewed_cre_ids": null,
+      "source_sha256": "6549cd7f26135ecd02b39f41149d68d0dec3bba4bd62ce3af322def8c59c0443"
+    },
+    {
+      "section_id": "D3-CDP",
+      "section": "Change Default Password",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:ChangeDefaultPassword/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "065-183"
+      ],
+      "cre_links": [
+        {
+          "id": "065-183",
+          "name": "Disallow default credentials",
+          "url": "https://opencre.org/cre/065-183"
+        }
+      ],
+      "reason": "Direct: change default credentials before deployment; CRE disallows default credentials.",
+      "confidence": "high",
+      "source_sha256": "8101ce1a40e0e67ff5e015712b0eb21a3d711b649b5c875c91b0daa7565a9d2c"
+    },
+    {
+      "section_id": "D3-CS",
+      "section": "Credential Scrubbing",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:CredentialScrubbing/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "774-888"
+      ],
+      "cre_links": [
+        {
+          "id": "774-888",
+          "name": "Do not store secrets in the code",
+          "url": "https://opencre.org/cre/774-888"
+        }
+      ],
+      "reason": "Direct: remove hardcoded secrets; CRE forbids storing secrets in code.",
+      "confidence": "high",
+      "source_sha256": "90be525528a949916e83b99b2ad097346db96b66b314f3f3e8ae9eafbafb0a9f"
+    },
+    {
+      "section_id": "D3-CP",
+      "section": "Certificate Pinning",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:CertificatePinning/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "430-636"
+      ],
+      "cre_links": [
+        {
+          "id": "430-636",
+          "name": "Verify TLS certificates and trust chain",
+          "url": "https://opencre.org/cre/430-636"
+        }
+      ],
+      "reason": "ASVS V9.2.1 trusted TLS certificates/specific CAs and self-signed certificates overlaps expected identity verification; not dedicated key pinning.",
+      "confidence": "medium",
+      "source_sha256": "b520f4290897c38d3fd9707cb0e3ef11523eca1f894ab1ebb9012af37100ceb2"
+    },
+    {
+      "section_id": "D3-VTV",
+      "section": "Variable Type Validation",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:VariableTypeValidation/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "653-242"
+      ],
+      "cre_links": [
+        {
+          "id": "653-242",
+          "name": "Enforce schema on type/contents of structured data",
+          "url": "https://opencre.org/cre/653-242"
+        }
+      ],
+      "reason": "ASVS V5.1.4 strongly typed structured inputs overlaps checking expected variable type; narrower input case.",
+      "confidence": "medium",
+      "source_sha256": "1c0222efd074aaa150f6091356456b0ecb67b42b82f0ca091932562d57a10be2"
+    },
+    {
+      "section_id": "D3-ANCI",
+      "section": "Authentication Cache Invalidation",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:AuthenticationCacheInvalidation/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "046-257"
+      ],
+      "cre_links": [
+        {
+          "id": "046-257",
+          "name": "Clear authentication data from client storage",
+          "url": "https://opencre.org/cre/046-257"
+        }
+      ],
+      "reason": "ASVS V8.2.3 clears auth data from client storage; overlaps cached local authentication credentials, though narrower session lifecycle.",
+      "confidence": "medium",
+      "source_sha256": "68cf658fb3fd55aad56b904a12809fe1e7025b2d60a797f4c670f9fa16755a70"
+    },
+    {
+      "section_id": "D3-DKE",
+      "section": "Disk Erasure",
+      "hyperlink": "https://d3fend.mitre.org/technique/d3f:DiskErasure/",
+      "split": "heldout",
+      "status": "reviewed_match",
+      "reviewed_cre_ids": [
+        "522-616"
+      ],
+      "cre_links": [
+        {
+          "id": "522-616",
+          "name": "Media protection",
+          "url": "https://opencre.org/cre/522-616"
+        }
+      ],
+      "reason": "Media protection explicitly links MP-6 Media Sanitization in pinned CRE catalogue. Source describes securely erasing data before media reuse/disposal; not a crosswalk join.",
+      "confidence": "medium",
+      "source_sha256": "703eed03cbf429c6d30adf1385f8877a4dd0c978ad35286fdd81ad42c2a676ab"
+    }
+  ]
+}

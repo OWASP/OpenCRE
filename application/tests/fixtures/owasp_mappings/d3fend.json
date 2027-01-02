@@ -1,0 +1,147 @@
+[
+  {
+    "section_id": "D3-MFA",
+    "section": "Multi-factor Authentication",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/",
+    "cre_ids": [
+      "524-446"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "73b319a953941b55669b99a1ffbf903a4bf0313fa7eaf1b9c8cbab22609eb05e",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-EAL",
+    "section": "Executable Allowlisting",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+    "cre_ids": [
+      "307-507"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "4a406f11c74a82556f7234ac8b5d76cc5ca2ab18ee0f0c9ff477c4258cb003b8",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "development"
+    }
+  },
+  {
+    "section_id": "D3-ANET",
+    "section": "Authentication Event Thresholding",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:AuthenticationEventThresholding/",
+    "cre_ids": [
+      "725-682",
+      "418-853"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "7a4aff940cb85e82cf3de501788391e64d8d5d7a99389fdf2fb86f425d4a2017",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-CDP",
+    "section": "Change Default Password",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:ChangeDefaultPassword/",
+    "cre_ids": [
+      "065-183"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "8101ce1a40e0e67ff5e015712b0eb21a3d711b649b5c875c91b0daa7565a9d2c",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-CS",
+    "section": "Credential Scrubbing",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:CredentialScrubbing/",
+    "cre_ids": [
+      "774-888"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "90be525528a949916e83b99b2ad097346db96b66b314f3f3e8ae9eafbafb0a9f",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-CP",
+    "section": "Certificate Pinning",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:CertificatePinning/",
+    "cre_ids": [
+      "430-636"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "b520f4290897c38d3fd9707cb0e3ef11523eca1f894ab1ebb9012af37100ceb2",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-VTV",
+    "section": "Variable Type Validation",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:VariableTypeValidation/",
+    "cre_ids": [
+      "653-242"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "1c0222efd074aaa150f6091356456b0ecb67b42b82f0ca091932562d57a10be2",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-ANCI",
+    "section": "Authentication Cache Invalidation",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:AuthenticationCacheInvalidation/",
+    "cre_ids": [
+      "046-257"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "68cf658fb3fd55aad56b904a12809fe1e7025b2d60a797f4c670f9fa16755a70",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  },
+  {
+    "section_id": "D3-DKE",
+    "section": "Disk Erasure",
+    "hyperlink": "https://d3fend.mitre.org/technique/d3f:DiskErasure/",
+    "cre_ids": [
+      "522-616"
+    ],
+    "gold_provenance": {
+      "kind": "manual_review",
+      "source_ontology_commit": "d665e523c559efc1dd25135c9d8aee17d3a1ef86",
+      "source_sha256": "703eed03cbf429c6d30adf1385f8877a4dd0c978ad35286fdd81ad42c2a676ab",
+      "cre_catalogue_snapshot_commit": "2c4cb63fbe17fcbf1eddda2a092f4d9223d00d45",
+      "review_method": "AI-assisted proposed label confirmed by contributor after independent review",
+      "split": "heldout"
+    }
+  }
+]

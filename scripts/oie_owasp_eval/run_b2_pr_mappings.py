@@ -96,6 +96,17 @@ HARNESSES: List[Dict[str, Any]] = [
 ]
 
 
+# D3FEND gold is activated only when independently reviewed canonical labels
+# exist. Candidate review manifests must not become scorable gold.
+D3FEND_HARNESS: Dict[str, Any] = {
+    "fixture_name": "d3fend",
+    "gold_file": "d3fend.json",
+    "label": "MITRE D3FEND (reviewed evaluation sample)",
+    "pr": 0,
+    "cache_only": True,
+}
+
+
 class _HTMLTextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -428,6 +439,11 @@ def ensure_sources(
             out = dest_dir / f"{sid}.txt"
             if out.is_file() and out.stat().st_size > 200:
                 report["files"] += 1
+                continue
+            if harness.get("cache_only"):
+                report["errors"].append(
+                    f"{gold_filename(harness)}:{sid}: missing/short pinned source cache"
+                )
                 continue
             if harness.get("local_sources") and not href:
                 report["files"] += 1
@@ -791,6 +807,23 @@ def main() -> int:
     exclude_fixtures = {
         str(s).strip() for s in (args.exclude_fixtures or []) if str(s).strip()
     }
+    # Opt in to the candidate family until the reviewed canonical fixture exists.
+    # Never make a draft review manifest part of the default evaluation.
+    if "d3fend" in only_fixtures:
+        if not (
+            ROOT
+            / "application"
+            / "tests"
+            / "fixtures"
+            / "owasp_mappings"
+            / gold_filename(D3FEND_HARNESS)
+        ).is_file():
+            print(
+                "D3FEND: independently reviewed gold fixture is required",
+                file=sys.stderr,
+            )
+            return 2
+        HARNESSES.append(D3FEND_HARNESS)
     if only_fixtures:
         HARNESSES[:] = [
             h
@@ -846,6 +879,8 @@ def main() -> int:
             HARNESSES, refresh_headers=args.refresh_source_headers
         )
         print(json.dumps(src_report, indent=2), flush=True)
+        if any(h.get("cache_only") for h in HARNESSES) and src_report["errors"]:
+            return 2
         run_id = args.run_id or (
             "orch-b2-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         )

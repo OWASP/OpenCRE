@@ -1,0 +1,240 @@
+{
+  "run_id": "orch-b2-d3fend-local-hub-pilot-20270102-03",
+  "gate": "B2 PR JSON gold (section grain, \u22651 of union(rerank top-3 \u222a vector top-3) \u2208 gold cre_ids)",
+  "harnesses": [
+    {
+      "pr": 0,
+      "label": "MITRE D3FEND (reviewed evaluation sample)",
+      "gold_file": "d3fend.json",
+      "fixture_name": "d3fend"
+    }
+  ],
+  "decisions_total": 26,
+  "scorable": 9,
+  "unaligned": 0,
+  "hits": 2,
+  "accuracy": 0.2222,
+  "pass_gt_60": false,
+  "by_resource": {
+    "MITRE D3FEND (reviewed evaluation sample)": {
+      "scorable": 9,
+      "hits": 2,
+      "unaligned": 0,
+      "pr": 0,
+      "accuracy": 0.2222
+    }
+  },
+  "details": [
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-MFA",
+      "aligned": true,
+      "gold": [
+        "524-446"
+      ],
+      "predicted": [
+        "062-850",
+        "201-246",
+        "336-512",
+        "354-752",
+        "358-860",
+        "402-706",
+        "481-710",
+        "520-617",
+        "553-413",
+        "586-842",
+        "633-428",
+        "636-660",
+        "813-610",
+        "842-876",
+        "854-643"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-EAL",
+      "aligned": true,
+      "gold": [
+        "307-507"
+      ],
+      "predicted": [
+        "028-728",
+        "336-512",
+        "481-710",
+        "615-663",
+        "636-660",
+        "836-068",
+        "854-643"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-ANET",
+      "aligned": true,
+      "gold": [
+        "418-853",
+        "725-682"
+      ],
+      "predicted": [
+        "073-507",
+        "336-512",
+        "370-877",
+        "475-586",
+        "481-710",
+        "615-663",
+        "633-428",
+        "636-660",
+        "854-643"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-CDP",
+      "aligned": true,
+      "gold": [
+        "065-183"
+      ],
+      "predicted": [
+        "065-183",
+        "275-483",
+        "336-512",
+        "400-007",
+        "433-122",
+        "481-710",
+        "483-883",
+        "586-842",
+        "615-663",
+        "633-428",
+        "636-660",
+        "674-425",
+        "772-358"
+      ],
+      "hit": true
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-CS",
+      "aligned": true,
+      "gold": [
+        "774-888"
+      ],
+      "predicted": [
+        "060-472",
+        "077-772",
+        "128-128",
+        "267-786",
+        "336-512",
+        "475-586",
+        "481-710",
+        "503-455",
+        "615-663",
+        "636-660",
+        "757-271"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-CP",
+      "aligned": true,
+      "gold": [
+        "430-636"
+      ],
+      "predicted": [
+        "073-507",
+        "082-530",
+        "122-287",
+        "228-551",
+        "336-512",
+        "430-636",
+        "433-122",
+        "481-710",
+        "615-663",
+        "636-660",
+        "742-431",
+        "742-432",
+        "745-045",
+        "760-764",
+        "854-643"
+      ],
+      "hit": true
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-VTV",
+      "aligned": true,
+      "gold": [
+        "653-242"
+      ],
+      "predicted": [
+        "012-625",
+        "020-540",
+        "073-507",
+        "336-512",
+        "370-877",
+        "481-710",
+        "546-564",
+        "615-663",
+        "636-660",
+        "836-068",
+        "854-643"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-ANCI",
+      "aligned": true,
+      "gold": [
+        "046-257"
+      ],
+      "predicted": [
+        "012-625",
+        "073-507",
+        "126-668",
+        "223-780",
+        "230-318",
+        "267-786",
+        "336-512",
+        "342-641",
+        "370-877",
+        "481-710",
+        "586-842",
+        "615-663",
+        "633-428",
+        "636-660",
+        "761-417",
+        "854-643"
+      ],
+      "hit": false
+    },
+    {
+      "resource": "MITRE D3FEND (reviewed evaluation sample)",
+      "pr": 0,
+      "section_id": "D3-DKE",
+      "aligned": true,
+      "gold": [
+        "522-616"
+      ],
+      "predicted": [
+        "073-507",
+        "220-870",
+        "481-710",
+        "615-663",
+        "854-643"
+      ],
+      "hit": false
+    }
+  ]
+}

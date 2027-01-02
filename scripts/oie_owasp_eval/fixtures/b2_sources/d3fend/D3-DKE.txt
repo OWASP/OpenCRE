@@ -1,0 +1,9 @@
+Standard: MITRE D3FEND (reviewed evaluation sample)
+Source: D3-DKE
+Section: Disk Erasure
+Section-ID: D3-DKE
+Disk Erasure is the process of securely deleting all data on a disk to ensure that it cannot be recovered by any means.
+
+### How it works
+
+Disk Erasure involves overwriting the existing data with random or specific patterns multiple times. Disk erasure is crucial for data sanitization, ensuring that sensitive information is completely removed from storage devices before they are repurposed, disposed of, or transferred to another party.
