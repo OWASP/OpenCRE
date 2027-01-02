@@ -7,6 +7,9 @@ import json
 import unittest
 from application.tests.utils import data_gen
 from application.defs import cre_defs as defs
+from application.utils.external_project_parsers.parsers.spreadsheet_standard_family import (
+    parse_standards_for_family,
+)
 from application.utils.spreadsheet_parsers import (
     parse_export_format,
     parse_hierarchical_export_format,
@@ -115,6 +118,54 @@ class TestValidateImportCsvRows(unittest.TestCase):
                     "standard|id": "1.1.1",
                 }
             ]
+        )
+
+
+class TestParseStandardsForFamily(unittest.TestCase):
+    """Tests for parse_standards_for_family with separator-delimited fields."""
+
+    _STRUCT = {
+        "section": "",
+        "sectionID": "ID",
+        "subsection": "",
+        "hyperlink": "",
+        "separator": "\n",
+    }
+
+    def test_separator_with_missing_section_key_and_section_ids(self) -> None:
+        links = parse_standards_for_family({"ID": "C1\nC2"}, "TestStd", self._STRUCT)
+        self.assertEqual(len(links), 2)
+        self.assertEqual([lnk.document.sectionID for lnk in links], ["C1", "C2"])
+        self.assertEqual([lnk.document.section for lnk in links], ["", ""])
+
+    def test_separator_with_empty_section_value_and_section_ids(self) -> None:
+        links = parse_standards_for_family(
+            {"": "", "ID": "C1\nC2"}, "TestStd", self._STRUCT
+        )
+        self.assertEqual(len(links), 2)
+        self.assertEqual([lnk.document.sectionID for lnk in links], ["C1", "C2"])
+        self.assertEqual([lnk.document.section for lnk in links], ["", ""])
+
+    def test_separator_with_both_section_and_section_id(self) -> None:
+        struct = {
+            "section": "Title",
+            "sectionID": "ID",
+            "subsection": "",
+            "hyperlink": "Link",
+            "separator": ";",
+        }
+        row = {
+            "Title": "Sec A; Sec B",
+            "ID": "A1; B2",
+            "Link": "https://example.com/a; https://example.com/b",
+        }
+        links = parse_standards_for_family(row, "TestStd", struct)
+        self.assertEqual(len(links), 2)
+        self.assertEqual([lnk.document.section for lnk in links], ["Sec A", "Sec B"])
+        self.assertEqual([lnk.document.sectionID for lnk in links], ["A1", "B2"])
+        self.assertEqual(
+            [lnk.document.hyperlink for lnk in links],
+            ["https://example.com/a", "https://example.com/b"],
         )
 
 

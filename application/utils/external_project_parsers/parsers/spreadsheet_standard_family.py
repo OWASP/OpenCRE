@@ -38,28 +38,43 @@ def parse_standards_for_family(
     ):
         if "separator" in struct:
             separator = struct["separator"]
-            sections = str(mapping.pop(struct["section"])).split(separator)
-            subsections = str(mapping.get(struct["subsection"], "")).split(separator)
+            raw_section = mapping.pop(struct["section"], "")
+            sections = (
+                str(raw_section).split(separator) if raw_section is not None else [""]
+            )
+            raw_section_id = mapping.pop(struct["sectionID"], "")
+            sectionIDs = (
+                str(raw_section_id).split(separator)
+                if raw_section_id is not None
+                else [""]
+            )
+            target_len = max(len(sections), len(sectionIDs))
 
-            hyperlinks = str(mapping.get(struct["hyperlink"], "")).split(separator)
-            if len(sections) > len(subsections):
-                subsections.extend([""] * (len(sections) - len(subsections)))
-            if len(sections) > len(hyperlinks):
-                hyperlinks.extend([""] * (len(sections) - len(hyperlinks)))
-
-            sectionIDs = [""] * len(sections)
-            if struct["sectionID"] in mapping:
-                sectionIDs = str(mapping.pop(struct["sectionID"])).split(separator)
-            if len(sections) > len(sectionIDs):
-                sectionIDs.extend([""] * (len(sections) - len(sectionIDs)))
-
-            if len(sections) == 0:
-                sections = [""] * len(sectionIDs)
+            raw_subsection = mapping.get(struct["subsection"], "")
+            subsections = (
+                str(raw_subsection).split(separator)
+                if raw_subsection is not None
+                else [""]
+            )
+            raw_hyperlink = mapping.get(struct["hyperlink"], "")
+            hyperlinks = (
+                str(raw_hyperlink).split(separator)
+                if raw_hyperlink is not None
+                else [""]
+            )
+            if target_len > len(sections):
+                sections.extend([""] * (target_len - len(sections)))
+            if target_len > len(sectionIDs):
+                sectionIDs.extend([""] * (target_len - len(sectionIDs)))
+            if target_len > len(subsections):
+                subsections.extend([""] * (target_len - len(subsections)))
+            if target_len > len(hyperlinks):
+                hyperlinks.extend([""] * (target_len - len(hyperlinks)))
 
             for section, subsection, link, sectionID in zip(
                 sections, subsections, hyperlinks, sectionIDs
             ):
-                if not is_empty(section):
+                if not is_empty(section) or not is_empty(sectionID):
                     links.append(
                         defs.Link(
                             ltype=defs.LinkTypes.LinkedTo,
